@@ -11,7 +11,8 @@ export const editorialTabs: Record<string, string> = {
 export function Editorial({ type, act }: { type: string; act: Action }) {
   const [key, set] = useState(type === 'settings' ? 'site' : type === 'pages' ? 'about' : '')
   const path = 'admin/content/' + type
-  const { data: list } = useResource(path)
+  const { data: list, error } = useResource(path)
+  if (!list) return <p>{error?.message || 'Loading content…'}</p>
   const entry = list?.find((r: Row) => r.slug === key)
   const labels =
     type === 'settings'
@@ -36,6 +37,13 @@ export function Editorial({ type, act }: { type: string; act: Action }) {
   const legal = ['privacy', 'terms', 'ownership', 'pricing', 'process'].includes(key)
   return (
     <>
+      <p className="introText">
+        {type === 'settings'
+          ? 'Customize navigation labels, footer text and public contact details. Leave fields blank to use the site defaults.'
+          : type === 'pages'
+            ? 'Choose a page, edit its copy and save a draft. Publish when the changes are ready.'
+            : 'Start a new article or select an existing one to edit.'}
+      </p>
       {type !== 'settings' && (
         <label>
           Page
@@ -78,7 +86,15 @@ export function Editorial({ type, act }: { type: string; act: Action }) {
         {entry?.published && <p>Published content remains live while you edit a draft.</p>}
         {labels.map((label, i) => (
           <label key={i}>
-            {label}
+            {type === 'settings'
+              ? (
+                  {
+                    email: 'Public email address',
+                    phone: 'Public phone number',
+                    footer: 'Footer text',
+                  } as Row
+                )[label] || 'Navigation · ' + label
+              : label}
             {type === 'settings' ? (
               <input
                 name={String(i)}

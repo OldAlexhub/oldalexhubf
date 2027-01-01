@@ -7,18 +7,20 @@ export function Files({
   admin,
   act,
   lead,
+  selectedOrg,
 }: {
   organizations: Row[]
   admin: boolean
   act: Action
   lead?: Row
+  selectedOrg?: string
 }) {
-  const [org, set] = useState(lead?.org || '')
+  const [org, set] = useState(lead?.org || selectedOrg || '')
   const docs = useResource(org ? 'admin/files?org=' + org : '')
   return (
     <>
       <h3>{lead ? 'Lead attachments' : 'Client documents'}</h3>
-      {!lead && (
+      {!lead && !selectedOrg && (
         <label>
           Organization
           <select value={org} onChange={(e) => set(e.target.value)}>
@@ -71,6 +73,7 @@ export function Files({
             </label>
             <button className="btn primary">Upload privately</button>
           </form>
+          {docs.error && <p>{docs.error.message}</p>}
           {docs.data
             ?.filter((d: Row) => !lead || lead._id === d.lead)
             .map((d: Row) => (

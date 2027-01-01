@@ -2,9 +2,12 @@ import { useState, useEffect } from 'react'
 import { api } from '../lib/api'
 import { data, useResource, type Row, type Action, Values } from './workspace'
 import { usd } from '../shared/comparison'
-import { sections, plans } from '../shared/proposal'
+import { useOffice } from './office'
+import { sections, plans, milestones } from '../shared/proposal'
 export const pricingTabs = ['Pricing Intelligence', 'Research', 'Proposals', 'Pricing policies']
 function Editor({ o, org, act }: { o: Row; org: string; act: Action }) {
+  const { go } = useOffice()
+  const [saved, record] = useState('')
   const [input, set] = useState<Row>(o.blank),
     [result, show] = useState<Row>(),
     [error, msg] = useState(''),
@@ -64,24 +67,45 @@ function Editor({ o, org, act }: { o: Row; org: string; act: Action }) {
   )
   return (
     <>
+      {saved && (
+        <div className="panel toolbar">
+          <b>Estimate saved</b>
+          <button className="btn primary" onClick={() => go('Proposals', { org, related: saved })}>
+            Draft proposal
+          </button>
+          <button
+            className="link"
+            onClick={() => go('Projects', { org, add: '1', related: saved })}
+          >
+            Create project
+          </button>
+        </div>
+      )}
       <div className="split">
         <form
           className="panel"
           onSubmit={(e) => {
             e.preventDefault()
             const values = data(e.currentTarget)
-            void act(() =>
-              api('admin/estimate', {
+            void act(async () => {
+              const scenario = await api('admin/estimate', {
                 ...values,
                 version: o.active.version,
                 org,
                 input,
                 save: true,
                 approve: values.approve === 'on',
-              }),
-            )
+              })
+              record(scenario._id)
+              window.scrollTo(0, 0)
+            }, 'Estimate saved')
           }}
         >
+          <h3>Project estimate</h3>
+          <p>
+            Enter at least {o.active.policy.minimumInputs} company measures and your estimated
+            hours, then review the price.
+          </p>
           <label>
             Scenario name
             <input name="name" required />
@@ -293,12 +317,18 @@ function Editor({ o, org, act }: { o: Row; org: string; act: Action }) {
   )
 }
 function Proposals({ o, org, act }: { o: Row; org: string; act: Action }) {
+  const { params } = useOffice()
+  const related = params.get('related') || ''
   const [editing, edit] = useState<Row>(),
     [history, view] = useState('')
   const versions = useResource(history ? 'admin/proposals/' + history + '/history' : '')
   return (
     <>
-      <details className="panel" key={editing?._id || 'new'} open={!!editing}>
+      <details
+        className="panel"
+        key={editing?._id || 'new'}
+        open={!!editing || !!related || !o.proposals.some((x: Row) => x.org === org)}
+      >
         <summary>{editing ? 'Revise ' + editing.number : 'Create proposal'}</summary>
         <form
           onSubmit={(e) => {
@@ -319,7 +349,13 @@ function Proposals({ o, org, act }: { o: Row; org: string; act: Action }) {
         >
           <label>
             Scenario
-            <select required name="scenario" defaultValue={editing?.scenario}>
+            <select
+              required
+              name="scenario"
+              defaultValue={
+                editing?.scenario || related || o.scenarios.find((x: Row) => x.org === org)?._id
+              }
+            >
               <option value="">Choose a saved estimate</option>
               {o.scenarios
                 .filter((s: Row) => s.org === org)
@@ -439,109 +475,197 @@ function Proposals({ o, org, act }: { o: Row; org: string; act: Action }) {
     </>
   )
 }
-export function Pricing({
-  tab,
-  organizations,
-  act,
-}: {
-  tab: string
-  organizations: Row[]
-  act: Action
-}) {
-  const [org, select] = useState(''),
-    [draft, set] = useState('')
-  const { data: o, error } = useResource('admin/pricing')
-  if (!o) return <p>{error?.message || 'Loading estimates…'}</p>
-  if (tab === 'Pricing policies')
+function PolicyEditor({ o, act }: { o: Row; act: Action }) {
+  const [policy, set] = useState<Row>(o.active.policy)
+  const [source, load] = useState(o.active.version)
+  const [revision, bump] = useState(0)
+  const dimensions = ['Revenue', 'Employees', 'Users', 'Locations']
+  const label = (s: string) =>
+    s.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (s) => s.toUpperCase())
+  const field = (group: string, key: string, title: string, sub?: number, percent = false) => {
+    const base = sub === undefined ? policy[group] : policy[group][sub]
+    const v = group ? base[key] : policy[key]
+    const numeric = typeof v === 'number'
     return (
-      <>
-        <p>
-          Internal assumptions in USD. Arrays use the order shown below. Restore any version as a
-          new draft and approve it with a new effective date.
-        </p>
-        <details>
-          <summary>Policy key</summary>
-          <Values
-            data={{
-              size: o.tiers,
-              weights: ['revenue', 'employees', 'users', 'locations'],
-              cost: o.disciplines,
-              difficulty: o.complexity,
-              plans,
-            }}
-          />
-        </details>
-        <textarea
-          aria-label="Policy JSON"
-          rows={20}
-          className="font-mono"
-          value={draft || JSON.stringify(o.active.policy, null, 2)}
-          onChange={(e) => set(e.target.value)}
+      <label key={group + key + sub}>
+        {title}
+        <input
+          type={numeric ? 'number' : 'text'}
+          min={numeric ? 0 : undefined}
+          max={percent ? 95 : undefined}
+          step={numeric ? 'any' : undefined}
+          required={numeric || key === 'allowances'}
+          defaultValue={percent ? Number((v * 100).toFixed(5)) : v}
+          onChange={(e) => {
+            const value = numeric ? Number(e.target.value) / (percent ? 100 : 1) : e.target.value
+            set((old) => {
+              const next = structuredClone(old)
+              const target = group ? (sub === undefined ? next[group] : next[group][sub]) : next
+              target[key] = value
+              return next
+            })
+          }}
         />
-        <button
-          className="btn primary"
-          onClick={() =>
-            act(() =>
-              api('admin/policy', { policy: JSON.parse(draft || JSON.stringify(o.active.policy)) }),
-            )
-          }
-        >
-          Save as draft
-        </button>
-        {o.versions.map((v: Row) => (
-          <div className="panel" key={v._id}>
-            v{v.version} · {v.state} {v.effective}
-            <button
-              className="link"
-              onClick={() => {
-                set(JSON.stringify(v.policy, null, 2))
-                window.scrollTo(0, 0)
-              }}
-            >
-              Load into editor
-            </button>
-            {v.state === 'Draft' && (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  const { date } = data(e.currentTarget)
-                  void act(() =>
-                    api('admin/policy/' + v._id + '/publish', {
-                      effective: date ? new Date(date).toISOString() : undefined,
-                    }),
-                  )
-                }}
-              >
-                <label>
-                  Effective date · blank for now
-                  <input name="date" type="datetime-local" />
-                </label>
-                <button className="btn primary">Approve and publish</button>
-              </form>
-            )}
-          </div>
-        ))}
-      </>
+      </label>
     )
+  }
+  const series = (group: string, labels: string[], sub?: number) => (
+    <div className="fields">{labels.map((s, i) => field(group, String(i), s, sub))}</div>
+  )
   return (
     <>
-      <label>
-        Organization
-        <select value={org} onChange={(e) => select(e.target.value)}>
-          <option value="">Select organization</option>
-          {organizations.map((r) => (
-            <option key={r._id} value={r._id}>
-              {r.name} · {r._id.slice(-6)}
-            </option>
+      <form
+        className="panel"
+        key={revision}
+        onSubmit={(e) => {
+          e.preventDefault()
+          void act(
+            () => api('admin/policy', { policy }),
+            'Draft saved. Review it below before publishing.',
+          )
+        }}
+      >
+        <h3>Pricing rules · version {source}</h3>
+        <p>
+          These are internal rates in USD. Saving a draft leaves active prices unchanged until
+          approval.
+        </p>
+        <div className="fields">
+          {field('', 'developmentMargin', 'Development margin (%)', undefined, true)}
+          {field('', 'recurringMargin', 'Recurring margin (%)', undefined, true)}
+          {field('', 'creditDays', 'Research credit window (days)')}
+          {field('', 'validDays', 'Proposal validity (days)')}
+          {field('', 'warrantyDays', 'Warranty (days)')}
+          {field('', 'consultationMinutes', 'Consultation length (minutes)')}
+        </div>
+        <details>
+          <summary>Hourly costs and billing rates</summary>
+          {o.disciplines.map((d: string, i: number) => (
+            <div className="fields" key={d}>
+              {field('cost', String(i), d + ' cost ($)')}
+              {field('billing', String(i), d + ' rate ($)')}
+            </div>
           ))}
-        </select>
-      </label>
+        </details>
+        <details>
+          <summary>Payment milestones</summary>
+          <p>Percentages must total 100.</p>
+          {series(
+            'milestones',
+            milestones.map((x) => x + ' (%)'),
+          )}
+        </details>
+        <details>
+          <summary>Company size and classification</summary>
+          {field('', 'minimumInputs', 'Minimum company measures')}
+          <h4>Relative weights</h4>
+          {series('weights', dimensions)}
+          <h4>Size multipliers</h4>
+          {series('size', o.tiers)}
+          {dimensions.map((s, i) => (
+            <div key={s}>
+              <h4>{s} thresholds</h4>
+              {series('bounds', o.tiers.slice(1), i)}
+            </div>
+          ))}
+        </details>
+        <details>
+          <summary>Project complexity</summary>
+          <h4>Relative weights</h4>
+          {series('difficultyWeights', o.complexity)}
+          <h4>Score thresholds</h4>
+          {series('thresholds', ['Level 2', 'Level 3', 'Level 4', 'Level 5'])}
+          <h4>Multipliers</h4>
+          {series('difficulty', ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'])}
+        </details>
+        <details>
+          <summary>Research fees</summary>
+          {series('research', o.tiers)}
+        </details>
+        {plans.map((s, i) => (
+          <details key={s}>
+            <summary>{s}</summary>
+            <h4>Monthly price by company size</h4>
+            {series(i ? 'managed' : 'hosted', o.tiers)}
+            <h4>Service terms</h4>
+            <div className="fields">
+              {Object.keys(policy.plans[i]).map((k) => field('plans', k, label(k), i))}
+            </div>
+          </details>
+        ))}
+        <button className="btn primary">Save as draft</button>
+      </form>
+      <h3>Version history</h3>
+      {o.versions.map((v: Row) => (
+        <div className="panel" key={v._id}>
+          v{v.version} · {v.state}{' '}
+          {v.version === o.active.version
+            ? '· Active'
+            : v.effective
+              ? '· ' + new Date(v.effective).toLocaleString()
+              : ''}
+          <button
+            className="link"
+            onClick={() => {
+              set(v.policy)
+              load(v.version)
+              bump(revision + 1)
+              window.scrollTo(0, 0)
+            }}
+          >
+            Load into editor
+          </button>
+          {v.state === 'Draft' && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                const { date } = data(e.currentTarget)
+                void act(() =>
+                  api('admin/policy/' + v._id + '/publish', {
+                    effective: date ? new Date(date).toISOString() : undefined,
+                  }),
+                )
+              }}
+            >
+              <label>
+                Effective date · blank for now
+                <input name="date" type="datetime-local" />
+              </label>
+              <button className="btn primary">Approve and publish</button>
+            </form>
+          )}
+        </div>
+      ))}
+    </>
+  )
+}
+
+export function Pricing({ tab, org, act }: { tab: string; org: string; act: Action }) {
+  const { go } = useOffice()
+  const { data: o, error } = useResource('admin/pricing')
+  if (!o) return <p>{error?.message || 'Loading estimates…'}</p>
+  if (tab === 'Pricing policies') return <PolicyEditor o={o} act={act} />
+  return (
+    <>
       {org && (
         <div key={org}>
           {tab === 'Pricing Intelligence' ? (
             <Editor o={o} org={org} act={act} />
           ) : tab === 'Proposals' ? (
-            <Proposals o={o} org={org} act={act} />
+            o.scenarios.some((x: Row) => x.org === org) ? (
+              <Proposals o={o} org={org} act={act} />
+            ) : (
+              <div className="panel">
+                <h3>Start with an estimate</h3>
+                <p>
+                  Save an estimate for this client to bring pricing, hosting options and payment
+                  milestones into your draft.
+                </p>
+                <button className="btn primary" onClick={() => go('Pricing Intelligence', { org })}>
+                  Create estimate
+                </button>
+              </div>
+            )
           ) : (
             <>
               {[{}, ...o.research.filter((r: Row) => r.org === org)].map((r: Row) => (

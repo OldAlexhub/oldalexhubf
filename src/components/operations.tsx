@@ -1,49 +1,87 @@
 import { useState } from 'react'
 import { modules, visible } from '../shared/operations'
-import { useResource, type Row, type Action, Values, data } from './workspace'
+import { useResource, type Row, Values, data } from './workspace'
 import { api } from '../lib/api'
-export function Operations({
-  type,
-  organizations,
-  act,
-  admin,
-}: {
-  type: string
-  organizations: Row[]
-  act: Action
-  admin: boolean
-}) {
-  const [org, set] = useState(''),
-    [editing, edit] = useState<Row>(),
+import { useOffice, OrgPicker, type OfficeProps, shortDate } from './office'
+import { usd } from '../shared/comparison'
+const names: Record<string, string> = {
+  Opportunities: 'opportunity',
+  Projects: 'project',
+  Milestones: 'milestone',
+  Deliverables: 'deliverable',
+  Contracts: 'contract',
+  'Maintenance Agreements': 'maintenance agreement',
+  'Hosting Accounts': 'hosting account',
+  Invoices: 'invoice',
+  Payments: 'payment',
+  'Time Entries': 'time entry',
+  Expenses: 'expense',
+  'Support Tickets': 'support ticket',
+}
+export function Operations({ type, o, act, admin }: OfficeProps & { type: string }) {
+  const { org, params, go } = useOffice()
+  const organizations: Row[] = o.organizations
+  const related = params.get('related') || ''
+  const returnTo = params.get('return') || ''
+  const [editing, edit] = useState<Row>(),
     [page, change] = useState(1)
+  const name = names[type]
   const path = 'admin/records/' + encodeURIComponent(type)
   const { data: rows, error } = useResource(path + '?page=' + page + (org ? '&org=' + org : ''))
-  const projects = useResource(org ? 'admin/records/Projects?org=' + org : '')
-  const invoices = useResource(org ? 'admin/records/Invoices?org=' + org : '')
-  const pricing = useResource(admin && type === 'Projects' ? 'admin/pricing' : '')
+  const dep = Object.values(modules[type]).find((t) => ['Projects', 'Invoices'].includes(t))
+  const links = useResource(org && dep ? 'admin/records/' + dep + '?org=' + org : '')
+  const pricing = useResource(admin && type === 'Projects' && org ? 'admin/pricing' : '')
+  const selected = organizations.find((r) => r._id === org)
+  const add = params.has('add')
+  const missing = dep && links.data?.length === 0
+  const item = params.get('item')
+  const showForm = !!selected && !missing && (editing || add || (rows?.length === 0 && page === 1))
+  const waitingForEstimate = admin && type === 'Projects' && pricing.isLoading
   return (
     <>
-      <label>
-        Organization
-        <select
-          value={org}
-          onChange={(e) => {
-            set(e.target.value)
-            edit(undefined)
-            change(1)
-          }}
-        >
-          <option value="">All organizations</option>
-          {organizations.map((r) => (
-            <option key={r._id} value={r._id}>
-              {r.name} · {r._id.slice(-6)}
-            </option>
+      <OrgPicker o={o} act={act} all hint={'Create the client here to start a new ' + name + '.'} />
+      {!!organizations.length && !org && (add || !rows?.length) && (
+        <div className="panel">
+          <h3>Add {name}</h3>
+          <p>Choose the organization this {name} belongs to.</p>
+          {organizations.slice(0, 5).map((x) => (
+            <button
+              className="entry"
+              key={x._id}
+              onClick={() => go(type, { org: x._id, add: '1' })}
+            >
+              {x.name} <span>Continue →</span>
+            </button>
           ))}
-        </select>
-      </label>
-      {org && (
-        <details key={editing?._id || org} className="panel" open={!!editing}>
-          <summary>{editing ? 'Edit record' : 'Add record'}</summary>
+        </div>
+      )}
+      {selected && dep && missing && (
+        <div className="panel">
+          <h3>{dep === 'Projects' ? 'Add a project first' : 'Create an invoice first'}</h3>
+          <p>
+            Each {name} belongs to {dep === 'Projects' ? 'a project' : 'an invoice'} for{' '}
+            {selected.name}. You’ll return here after saving.
+          </p>
+          <button
+            className="btn primary"
+            onClick={() => go(dep, { org, add: '1', return: type, after: returnTo })}
+          >
+            Create {names[dep]}
+          </button>
+        </div>
+      )}
+      {selected && links.error && <p>{links.error.message}</p>}
+      {selected && !showForm && !missing && (
+        <button className="btn primary" onClick={() => go(type, { org, add: '1' })}>
+          Add {name}
+        </button>
+      )}
+      {showForm && waitingForEstimate && <p>Loading estimates…</p>}
+      {showForm && (!dep || links.data) && !waitingForEstimate && (
+        <div key={editing?._id || org} className="panel">
+          <h3>
+            {editing ? 'Edit' : 'New'} {name} · {selected.name}
+          </h3>
           <form
             onSubmit={(e) => {
               e.preventDefault()
@@ -52,7 +90,7 @@ export function Operations({
               for (const [k, t] of Object.entries(modules[type]))
                 if (['USD', 'Hours', 'Percent', 'Rating'].includes(t)) v[k] = Number(v[k])
               void act(async () => {
-                await api(path, {
+                const saved = await api(path, {
                   ...v,
                   shared: !!v.shared,
                   org,
@@ -61,11 +99,19 @@ export function Operations({
                 })
                 edit(undefined)
                 f.reset()
+                change(1)
+                if (!editing && Object.hasOwn(modules, returnTo))
+                  go(
+                    returnTo,
+                    { org, add: '1', related: saved._id, return: params.get('after') || '' },
+                    true,
+                  )
+                else go(type, { org, item: saved._id }, true)
               })
             }}
           >
             <label>
-              Title
+              {name[0].toUpperCase() + name.slice(1)} name
               <input name="name" required defaultValue={editing?.name} />
             </label>
             <label>
@@ -74,22 +120,31 @@ export function Operations({
             </label>
             <div className="fields">
               {Object.entries(modules[type]).map(([k, t]) => {
+                if (t === 'Scenario' && !admin) return null
                 const opts =
-                  t === 'Projects'
-                    ? projects.data
-                    : t === 'Invoices'
-                      ? invoices.data
-                      : t === 'Scenario'
-                        ? pricing.data?.scenarios.filter((r: Row) => r.org === org)
-                        : null
+                  t === 'Projects' || t === 'Invoices'
+                    ? links.data
+                    : t === 'Scenario'
+                      ? pricing.data?.scenarios.filter((r: Row) => r.org === org)
+                      : null
                 const numeric = ['USD', 'Hours', 'Percent', 'Rating'].includes(t)
                 const props = {
                   name: k,
-                  defaultValue: editing?.fields[k] ?? (numeric ? 0 : undefined),
+                  defaultValue:
+                    editing?.fields[k] ??
+                    (numeric
+                      ? k === 'price'
+                        ? (pricing.data?.scenarios.find((r: Row) => r._id === related)?.snapshot
+                            .payable ?? 0)
+                        : 0
+                      : ['Projects', 'Invoices', 'Scenario'].includes(t)
+                        ? related || (opts?.length === 1 && t !== 'Scenario' ? opts[0]._id : '')
+                        : undefined),
                 }
                 return (
                   <label key={k} className="capitalize">
-                    {k} {numeric ? '(' + t + ')' : ''}
+                    {k === 'scenario' ? 'Saved estimate (optional)' : k}{' '}
+                    {numeric ? '(' + t + ')' : ''}
                     {t.includes('|') ? (
                       <select {...props}>
                         {t.split('|').map((n) => (
@@ -110,7 +165,8 @@ export function Operations({
                         {...props}
                         type={t === 'Date' ? 'date' : numeric ? 'number' : 'text'}
                         min={numeric ? 0 : undefined}
-                        step=".01"
+                        max={t === 'Rating' ? 5 : t === 'Percent' ? 100 : undefined}
+                        step={t === 'Rating' ? '1' : numeric ? '.01' : undefined}
                         required={numeric}
                       />
                     )}
@@ -118,8 +174,8 @@ export function Operations({
                 )
               })}
             </div>
-            {type === 'Projects' && !admin && editing?.fields.scenario && (
-              <input name="scenario" type="hidden" value={editing.fields.scenario} />
+            {type === 'Projects' && !admin && (
+              <input name="scenario" type="hidden" value={editing?.fields.scenario || ''} />
             )}
             <label>
               Internal notes
@@ -131,36 +187,93 @@ export function Operations({
                 Share with this organization
               </label>
             )}
-            <button className="btn primary">Save record</button>
+            <div className="toolbar">
+              <button className="btn primary">Save {name}</button>
+              {(editing || add) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    edit(undefined)
+                    go(type, { org })
+                  }}
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
           </form>
-        </details>
+        </div>
       )}
       {error && <p>{error.message}</p>}
-      {!rows?.length && <p>No records here yet. Select an organization to add one.</p>}
+      {page > 1 && !rows?.length && <p>No more records.</p>}
       {rows?.map((r: Row) => (
-        <details className="panel" key={r._id}>
+        <details className="panel" key={r._id + item} open={item === r._id}>
           <summary>
             {r.name} · {organizations.find((x) => x._id === r.org)?.name} ·{' '}
-            {r.shared ? 'Shared' : 'Private'}
+            {r.shared ? 'Shared' : 'Private'}{' '}
+            {type === 'Invoices'
+              ? ' · ' + usd(r.balance) + ' due'
+              : r.fields.status
+                ? ' · ' + r.fields.status
+                : ''}
           </summary>
           <p>{r.description}</p>
           <Values
             data={{
-              ...r.fields,
-              ...(type === 'Invoices' ? { paid: r.paid, balance: r.balance } : {}),
+              ...Object.fromEntries(
+                Object.entries(modules[type])
+                  .filter(([k]) => r.fields[k] !== '' && r.fields[k] != null)
+                  .map(([k, t]) => {
+                    const v = r.fields[k]
+                    return [
+                      k,
+                      t === 'USD'
+                        ? usd(v)
+                        : t === 'Date'
+                          ? shortDate(v)
+                          : t === 'Projects' || t === 'Invoices'
+                            ? links.data?.find((x: Row) => x._id === v)?.name ||
+                              'Linked ' + names[t]
+                            : t === 'Scenario'
+                              ? pricing.data?.scenarios.find((x: Row) => x._id === v)?.name ||
+                                'Linked estimate'
+                              : v,
+                    ]
+                  }),
+              ),
+              ...(type === 'Invoices' ? { paid: usd(r.paid), balance: usd(r.balance) } : {}),
               internal: r.internal,
             }}
           />
           <button
             className="link"
             onClick={() => {
-              set(r.org)
+              if (org !== r.org) {
+                go(type, { org: r.org, item: r._id })
+                return
+              }
               edit(r)
               window.scrollTo(0, 0)
             }}
           >
-            Edit
+            {org ? 'Edit ' + name : 'Open ' + name}
           </button>
+          {type === 'Projects' && (
+            <button
+              className="link"
+              onClick={() => go('Invoices', { org: r.org, related: r._id, add: '1' })}
+            >
+              Create invoice
+            </button>
+          )}
+          {type === 'Invoices' && r.balance > 0 && (
+            <button
+              className="link"
+              onClick={() => go('Payments', { org: r.org, related: r._id, add: '1' })}
+            >
+              Record payment
+            </button>
+          )}
           {admin && (
             <button
               onClick={() => {
@@ -173,15 +286,17 @@ export function Operations({
           )}
         </details>
       ))}
-      <div className="flex gap-4">
-        <button disabled={page === 1} onClick={() => change(page - 1)}>
-          Previous
-        </button>
-        Page {page}
-        <button disabled={rows?.length !== 100} onClick={() => change(page + 1)}>
-          Next
-        </button>
-      </div>
+      {(page > 1 || rows?.length === 100) && (
+        <div className="flex gap-4">
+          <button disabled={page === 1} onClick={() => change(page - 1)}>
+            Previous
+          </button>
+          Page {page}
+          <button disabled={rows?.length !== 100} onClick={() => change(page + 1)}>
+            Next
+          </button>
+        </div>
+      )}
     </>
   )
 }
