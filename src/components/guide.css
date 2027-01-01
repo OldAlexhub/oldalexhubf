@@ -1,0 +1,201 @@
+.guide {
+  background: radial-gradient(ellipse at 90% 100%, #d9e9ff, transparent 60%), var(--soft);
+  border-bottom: 1px solid var(--line);
+}
+.guide .wrap,
+.answers {
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(30px, 5vw, 86px);
+}
+.guide h1 {
+  font-size: clamp(36px, 4.4vw, 69px);
+  overflow-wrap: anywhere;
+}
+.guide .wrap,
+.guideContent {
+  padding-block: clamp(40px, 5vw, 78px);
+}
+.brief {
+  background: radial-gradient(circle at top right, #183d70, transparent 73%), #081a33;
+  border-radius: 18px;
+  box-shadow: 0 18px 35px -22px #10274d99;
+  padding: clamp(22px, 2.7vw, 44px);
+  color: white;
+}
+.brief small,
+.brief label,
+.payments > div > div,
+.brief form,
+.related,
+.related a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brief small {
+  font:
+    600 12px 'JetBrains Mono Variable',
+    monospace;
+  color: #71e3d1;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border-bottom: 1px solid #ffffff38;
+  padding-bottom: 18px;
+}
+.brief small svg {
+  flex: none;
+}
+.brief h2,
+.reading h2 {
+  font-size: clamp(22px, 2vw, 32px);
+  margin: 22px 0 12px;
+}
+.guide .brief p {
+  color: #d4e2f6;
+  font-size: 16px;
+}
+.brief form {
+  margin-top: 22px;
+}
+.brief select {
+  min-width: 0;
+  color: var(--ink);
+}
+.payments label {
+  justify-content: space-between;
+  margin-top: 18px;
+}
+.payments strong {
+  font-size: 22px;
+}
+.payments input {
+  accent-color: #64e7d2;
+  padding: 0;
+  cursor: pointer;
+  margin: 18px 0;
+}
+.payments > div > div {
+  font-size: 14px;
+  padding: 6px 0;
+}
+.payments b {
+  margin-left: auto;
+}
+.payments span {
+  color: #71e3d1;
+  font-variant-numeric: tabular-nums;
+}
+.guide .payments p {
+  font-size: 13px;
+  margin-top: 16px;
+}
+.reading {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 5%;
+  counter-reset: part;
+}
+.guideContent > * + .reading,
+.answers,
+.related {
+  margin-top: 48px;
+}
+.reading > div {
+  counter-increment: part;
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+  overflow-wrap: anywhere;
+}
+.reading > div:before {
+  content: counter(part, decimal-leading-zero);
+  font:
+    600 14px 'JetBrains Mono Variable',
+    monospace;
+  color: var(--blue);
+}
+.reading p,
+.phaseExample {
+  margin-bottom: 0;
+}
+.reading:has(> div:nth-child(3):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.longform,
+.reading:has(> div:only-child) {
+  display: block;
+  max-width: 760px;
+}
+.longform > div:before {
+  display: none;
+}
+.phaseExample {
+  padding-top: 18px;
+  border-top: 1px solid #405778;
+}
+.phaseExample b {
+  color: #71e3d1;
+}
+.related {
+  background: var(--soft);
+  padding: 24px;
+  border-radius: 12px;
+  flex-wrap: wrap;
+  gap: 20px 32px;
+}
+.related a {
+  font-weight: 650;
+}
+.related a:hover {
+  color: var(--blue);
+}
+.answers {
+  border-top: 1px solid var(--line);
+  padding-top: 36px;
+  align-items: start;
+  grid-template-columns: 1fr 1.6fr;
+}
+.answers h2 {
+  font-size: clamp(30px, 3vw, 42px);
+  margin: 0;
+}
+.answers details {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+}
+.answers summary {
+  font-weight: 650;
+}
+.answers summary::marker {
+  color: var(--blue);
+}
+@media (max-width: 950px) {
+  .guide .wrap,
+  .answers,
+  .reading,
+  .reading:has(> div:nth-child(3):last-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guideContent .split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+}
+@media (max-width: 480px) {
+  .guideContent .btn {
+    white-space: normal;
+    text-align: center;
+    padding-inline: 14px;
+  }
+  .payments > div > div {
+    font-size: 13px;
+    gap: 8px;
+  }
+  .brief form {
+    flex-wrap: wrap;
+  }
+  .brief select {
+    flex: 1;
+  }
+}

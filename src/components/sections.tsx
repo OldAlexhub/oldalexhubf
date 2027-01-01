@@ -71,7 +71,7 @@ export function Problems() {
     </section>
   )
 }
-export function Process() {
+export function Process({ example = false }: { example?: boolean }) {
   const [s, set] = useState(0)
   return (
     <div className="split">
@@ -89,6 +89,20 @@ export function Process() {
         <h3>{stages[s][0]}</h3>
         <p>{stages[s][2]}</p>
         <strong>{stages[s][3]}</strong>
+        {example && (
+          <p className="phaseExample">
+            <b>Payroll example</b>
+            <br />
+            {
+              [
+                'Trace the last late time sheet from clock-out to payroll cutoff. Decide whether the delay warrants a deeper review.',
+                'Compare submission and approval times for two pay periods. Check whether weekend shifts wait longer for sign-off.',
+                'Compare a backup approver policy with an automated reminder. Choose a pilot or keep the findings for your team.',
+                'Run the selected change alongside the current process. Check missed cutoffs and pay corrections before expanding.',
+              ][s]
+            }
+          </p>
+        )}
       </article>
     </div>
   )
@@ -127,12 +141,19 @@ export function Services() {
     </div>
   )
 }
-export function Industries() {
+export function Industries({ detailed = false }: { detailed?: boolean }) {
   return (
     <div className="tiles">
       {industries.map(([name, challenge]) => (
         <Link className="row" to={'/industries/' + slug(name)} key={name} title={challenge}>
-          {name}
+          {detailed ? (
+            <span>
+              {name}
+              <small className="block font-normal text-slate-600">{challenge}</small>
+            </span>
+          ) : (
+            name
+          )}
           <ArrowUpRight />
         </Link>
       ))}
@@ -148,6 +169,7 @@ export function Ownership() {
           <button
             key={n}
             className={'btn ' + (managed === !!i ? 'primary' : 'outlineBtn')}
+            aria-pressed={managed === !!i}
             onClick={() => set(!!i)}
           >
             {n}

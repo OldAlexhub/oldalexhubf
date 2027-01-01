@@ -35,3 +35,23 @@ test('anonymous comparison and PDF', async ({ page }) => {
   await page.getByLabel('Current software per month').fill('10')
   await expect(page.getByText('Not reached')).toBeVisible()
 })
+
+test('explore a pilot, its related service and payment milestones', async ({ page }) => {
+  await page.route('**/api/content', (route) =>
+    route.fulfill({ json: { pages: {}, settings: {}, insights: {}, 'case-studies': {} } }),
+  )
+  await page.goto('/industries')
+  await page.getByLabel('Industry', { exact: true }).selectOption('paratransit')
+  await page.getByRole('button', { name: 'View', exact: true }).click()
+  await expect(page.getByText('Pickups outside the promised window per 100 trips')).toBeVisible()
+  await page.locator('main').getByRole('link', { name: 'Mathematical Optimization' }).click()
+  await expect(page).toHaveURL(/solutions\/optimization$/)
+  await page.goto('/pricing')
+  await page.getByRole('slider').fill('40000')
+  await expect(page.getByText('$12,000', { exact: true })).toHaveCount(2)
+  await page.getByText('How does company size affect my price?').click()
+  await expect(page.getByText(/We look at employees/)).toBeVisible()
+  await page.goto('/process')
+  await page.getByRole('button', { name: /Research & Analysis/ }).click()
+  await expect(page.getByText(/Compare submission and approval/)).toBeVisible()
+})

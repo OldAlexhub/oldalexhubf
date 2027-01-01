@@ -1,0 +1,170 @@
+// Service, pilot, primary measure, safeguard, inputs. Examples only, never client data.
+export const pilots: Record<
+  string,
+  [service: string, pilot: string, measure: string, safeguard: string, inputs: string]
+> = {
+  Transportation: [
+    'optimization',
+    'Replay one transfer point during the evening peak. Try holding the connecting vehicle for two minutes when an inbound trip runs late.',
+    'Missed connections per 100 planned transfers',
+    'Check the delay passed on to riders at later stops.',
+    'Pair arrival and departure times with walking distance between stops and the last possible boarding time.',
+  ],
+  'Public Transit': [
+    'data-analytics',
+    'Match scheduled trips to departure logs for one route. Separate missing vehicle signals from trips that never left the terminal.',
+    'Longest verified gap between departures by hour',
+    'Check dispatch notes before classifying a trip as missed.',
+    'Use a service calendar, scheduled trip IDs, terminal timestamps and the dispatcher’s cancellation log.',
+  ],
+  Paratransit: [
+    'optimization',
+    'Replay a same-day cancellation and a late pickup. Test which nearby vehicle can take the pickup without breaking another rider’s window.',
+    'Pickups outside the promised window per 100 trips',
+    'Preserve accessibility requirements and check every affected rider’s time on board.',
+    'Use a de-identified trip list with pickup windows, vehicle positions, available seats and accessible spaces.',
+  ],
+  NEMT: [
+    'optimization',
+    'Work backward from a clinic appointment. Compare pickup windows using actual loading, travel and check-in times from similar trips.',
+    'Share of arrivals before the check-in deadline',
+    'Check how long early arrivals wait and whether return rides remain available.',
+    'Start with anonymous appointment times, actual curb arrival times and time spent boarding.',
+  ],
+  Logistics: [
+    'optimization',
+    'Replay one week of outbound loads. Pair each empty return with a nearby pickup that was available at dispatch time.',
+    'Empty miles as a share of total miles',
+    'Include loading time and check the next committed delivery.',
+    'Match load release times to delivery locations, trailer requirements and the next pickup deadline.',
+  ],
+  'Fleet Management': [
+    'custom-software',
+    'Build a service calendar for one depot using odometer readings, planned pullouts and open work orders. Move a service slot to a quieter day.',
+    'Vehicles unavailable at morning pullout',
+    'Keep service deadlines and reserve requirements fixed.',
+    'Combine mileage readings with open work orders, service intervals and vehicle assignments.',
+  ],
+  'Healthcare Administration': [
+    'automation',
+    'Use fictional referral records to test a queue that assigns missing documents to a specific reviewer.',
+    'Median time from receipt to a complete referral',
+    'Flag urgent cases for staff review even when documents are missing.',
+    'Prepare sample referrals with missing fields, review deadlines and designated owners.',
+  ],
+  Construction: [
+    'system-integration',
+    'Follow approved field changes on one job through the billing cutoff. Match each signed change to an invoice line.',
+    'Value of approved changes still unbilled at close',
+    'Exclude disputed work and check for duplicate lines.',
+    'Pull the change register, signed approvals and draft invoices for one billing cycle.',
+  ],
+  Retail: [
+    'optimization',
+    'Compare replenishing a low-stock store from a nearby branch with placing a new order for the same products.',
+    'Stockout days per store and product',
+    'Include freight and check for shortages at the sending branch.',
+    'Use daily sales, stock on hand, supplier lead times and the cost of transfers between stores.',
+  ],
+  Manufacturing: [
+    'data-analytics',
+    'Join one line’s stop logs to maintenance tickets. Separate repeated faults from planned changeovers on each shift.',
+    'Unplanned downtime minutes per production hour',
+    'Review overlapping events so one stoppage counts only once.',
+    'Collect machine timestamps, reason codes and production schedules for the same shifts.',
+  ],
+  Hospitality: [
+    'optimization',
+    'Replay a busy checkout day. Assign rooms using arrival times, room type and walking distance between floors.',
+    'Rooms ready by the promised check-in time',
+    'Compare workload across attendants and retain inspection time.',
+    'Start with checkout times, expected arrivals, room types and the floor plan.',
+  ],
+  Education: [
+    'optimization',
+    'Replay one timetable change across a building. Find another room with the right capacity and equipment.',
+    'Unresolved room conflicts per teaching week',
+    'Check accessibility and travel time between classes.',
+    'List room capacities, available equipment, access needs and the previous and next class locations.',
+  ],
+  'Real Estate': [
+    'automation',
+    'Extract notice deadlines from a sample lease register. Route each renewal to a named manager with a backup reviewer.',
+    'Renewals with a documented decision before the notice deadline',
+    'Verify dates against signed amendments before sending notices.',
+    'Use a sample lease, its amendments, the renewal register and the assigned manager.',
+  ],
+  'Professional Services': [
+    'system-integration',
+    'Match approved timesheets to a draft invoice for one client. Show unmatched work alongside the applicable rate and project.',
+    'Approved billable hours missing from the draft',
+    'Apply fee caps and exclude internal tasks.',
+    'Compare approved time entries with contract rates, project codes and a draft invoice.',
+  ],
+  Government: [
+    'operational-consulting',
+    'Trace a batch of permit applications from submission to decision. Separate time with reviewers from time awaiting applicant corrections.',
+    'Median days in each internal review queue',
+    'Compare similar permit types and preserve required reviews.',
+    'Collect anonymized status changes with timestamps and the team responsible at each step.',
+  ],
+  'Nonprofit Organizations': [
+    'data-analytics',
+    'Reconcile one grant report to ledger lines. Flag expenses outside the funding period or assigned to multiple grants.',
+    'Unexplained difference between ledger and grant report',
+    'Review shared costs against allocation rules before moving them.',
+    'Use the award period, eligible cost categories, ledger entries and allocation percentages.',
+  ],
+  'Small Businesses': [
+    'system-integration',
+    'Replay a day of approved orders in a test ledger. Resend one order and check how the connector handles a retry.',
+    'Duplicate ledger entries per 100 orders',
+    'Confirm refunds and partial payments still post separately.',
+    'Start with sample order IDs, invoice numbers, payment events and refund records.',
+  ],
+  'Other Industries': [
+    'operational-consulting',
+    'Choose a request that crossed two teams. Reconstruct who received it, what they needed and when they could act.',
+    'Waiting time between handoffs',
+    'Check reopened requests so speed does not hide rework.',
+    'Use a blank request form, a list of approval rules and timestamps from a completed example.',
+  ],
+}
+
+export const examples: Record<string, [string, string, string]> = {
+  'operational-consulting': [
+    'Approval queue',
+    'An order waits overnight for a second sign-off.',
+    'Test a single approver for routine orders and keep exceptions with a supervisor.',
+  ],
+  'custom-software': [
+    'Dispatch desk',
+    'A dispatcher records a trip change in two systems.',
+    'Prototype one action that updates the trip and records who made the change.',
+  ],
+  'data-analytics': [
+    'Month-end close',
+    'A refund posts the day after the sales report closes.',
+    'Show both transaction and posting dates, then reconcile the variance to the refund.',
+  ],
+  automation: [
+    'Invoice review',
+    'An invoice lists 12 units against an order for 10.',
+    'Hold the disputed line for review and show the buyer both quantities.',
+  ],
+  'artificial-intelligence': [
+    'Policy lookup',
+    'Two versions of a policy give different answers.',
+    'Show the effective date and source passage. Ask a reviewer when the date is unclear.',
+  ],
+  optimization: [
+    'Shift coverage',
+    'A driver calls out just before the afternoon peak.',
+    'Rank feasible replacements by uncovered trips and added overtime.',
+  ],
+  'system-integration': [
+    'Customer sync',
+    'Billing receives the same address update twice.',
+    'Recognize the repeated event and record a single change in the audit trail.',
+  ],
+}

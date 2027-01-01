@@ -1,3 +1,4 @@
+import { Guide, Reading } from '../components/Guide'
 import { Link } from 'react-router-dom'
 import type { Content } from '../lib/publishing'
 import { Services, Industries, Ownership, Process } from '../components/sections'
@@ -16,34 +17,37 @@ export default function ContentPage({
   const articles = key === 'insights' || key === 'case-studies' ? Object.entries(site[key]) : []
   return (
     <>
-      <div className="intro">
-        <section className="wrap">
-          <span className="eyebrow">{group}</span>
-          <h1>{name}</h1>
-          <p>
-            {key === 'case-studies' && articles.length
-              ? 'Verified work shared with client approval.'
-              : description}
-          </p>
-        </section>
-      </div>
-      <section className="wrap">
+      <Guide
+        path={key}
+        heading={name}
+        group={group}
+        description={
+          key === 'case-studies' && articles.length
+            ? 'Verified work shared with client approval.'
+            : description
+        }
+      />
+      <section className="wrap guideContent">
         {key === 'solutions' && <Services />}
-        {key === 'industries' && <Industries />}
+        {key === 'industries' && <Industries detailed />}
         {key === 'ownership' && <Ownership />}
         {key === 'process' && (
           <div className="panel dark">
-            <Process />
+            <Process example />
           </div>
         )}
-        {key === 'contact' && (
+        {key === 'contact' && (contact?.phone || contact?.email) && (
           <p>
             {contact?.email && (
               <a className="link" href={'mailto:' + contact.email}>
                 {contact.email}
               </a>
             )}
-            {contact?.phone}
+            {contact?.phone && (
+              <a className="link ml-3" href={'tel:' + contact.phone}>
+                {contact.phone}
+              </a>
+            )}
           </p>
         )}
         {articles.map(([slug, article]) => (
@@ -52,14 +56,7 @@ export default function ContentPage({
             <p>{article.summary}</p>
           </Link>
         ))}
-        {body.map((text, i) =>
-          i % 2 ? null : (
-            <div key={text} className="max-w-3xl mb-10">
-              <h3>{text}</h3>
-              <p className="whitespace-pre-line">{body[i + 1]}</p>
-            </div>
-          ),
-        )}
+        <Reading key={key} path={key} body={body} />
         <div className="flex gap-4 flex-wrap mt-12">
           <Link className="btn primary" to="/start">
             Tell Us Your Problem <ArrowRight size={18} />

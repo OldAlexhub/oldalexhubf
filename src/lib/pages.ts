@@ -1,3 +1,4 @@
+import { pilots } from './pilots.ts'
 import { industries, services, slug } from './content.ts'
 export const pages: Record<string, string[]> = {
   about: [
@@ -100,17 +101,17 @@ for (const [id, name, issue, who, how, outputs, outcome] of services)
     'Illustrative example and measures',
     outcome,
   ]
-for (const [name, issue, solution] of industries)
+for (const [name, issue, solution] of industries) {
+  const [, pilot, , safeguard, inputs] = pilots[name]
   pages['industries/' + slug(name)] = [
     'Industries',
     name,
-    issue + '.',
-    'Illustrative approach',
-    solution + ' This is a hypothetical scenario.',
-    'What to measure',
-    'Select a representative week, count affected cases and record the time and cost of correcting each one. Compare the same measures after a small pilot.',
-    'First conversation',
-    'Bring an example of ' +
-      issue.toLowerCase() +
-      ' and describe which rules, deadlines and systems shaped the outcome.',
+    issue + '. ' + solution,
+    'A pilot to try',
+    pilot,
+    'Records to use',
+    inputs,
+    'What to protect',
+    safeguard,
   ]
+}
