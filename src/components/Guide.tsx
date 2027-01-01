@@ -6,11 +6,6 @@ import { examples, pilots } from '../lib/pilots'
 import './guide.css'
 
 const notes: Record<string, [string, string, string]> = {
-  about: [
-    'Orlando, Florida',
-    'How we work',
-    'Follow a real transaction from the person who entered it to the person who needs the result. That is where we start looking for wasted effort.',
-  ],
   contact: [
     'Sample inquiry',
     'What does a useful first message look like?',
@@ -129,7 +124,7 @@ export function Guide({
           <p>{description}</p>
           {hasVisual && (
             <Link className="link mt-6" to={path === 'pricing' ? '/calculator' : '/start'}>
-              {path === 'pricing' ? 'Compare costs over time' : 'Start a free conversation'}{' '}
+              {path === 'pricing' ? 'Compare costs over time' : 'Tell Us Your Problem'}{' '}
               <ArrowUpRight />
             </Link>
           )}

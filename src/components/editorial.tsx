@@ -17,6 +17,8 @@ export function Editorial({ type, act }: { type: string; act: Action }) {
   const labels =
     type === 'settings'
       ? [
+          'solutions',
+          'work',
           'industries',
           'process',
           'ownership',

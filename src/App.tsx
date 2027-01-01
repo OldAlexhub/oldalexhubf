@@ -6,6 +6,8 @@ import { published, type Content } from './lib/publishing'
 import Home from './pages/Home'
 import ContentPage from './pages/ContentPage'
 
+const Inquiry = lazy(() => import('./pages/Inquiry'))
+const Work = lazy(() => import('./pages/Work'))
 const Intake = lazy(() => import('./pages/Intake'))
 const CalculatorPage = lazy(() => import('./pages/CalculatorPage'))
 const Workspace = lazy(() => import('./components/workspace'))
@@ -20,8 +22,11 @@ function Start() {
 
 const titles: Record<string, string> = {
   '': 'Operational Consulting & Technology',
+  work: 'Our Work',
+  about: 'About Old Alex Hub',
   calculator: 'Build vs buy calculator',
-  start: 'Start a conversation',
+  start: 'Tell Us Your Problem',
+  discovery: 'Detailed discovery',
   admin: 'Administration',
   portal: 'Client portal',
   proposal: 'Private proposal',
@@ -66,11 +71,12 @@ export default function App() {
   const title = name + ' | Old Alex Hub'
   const description =
     content?.[2] ||
-    'Operational consulting, data analysis and custom technology for businesses. Old Alex Hub, Orlando, Florida.'
+    'Old Alex Hub helps small and midsize companies improve operations and build custom software they own and control.'
   const origin = import.meta.env.VITE_SITE_URL || window.location.origin
   const canonical = new URL('/' + key, origin).href
   const hidden =
-    ['admin', 'portal', 'proposal'].includes(key) || (!content && !Object.hasOwn(titles, key))
+    ['admin', 'portal', 'proposal', 'discovery'].includes(key) ||
+    (!content && !Object.hasOwn(titles, key))
   return (
     <>
       <title>{title}</title>
@@ -91,7 +97,9 @@ export default function App() {
         >
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/start" element={<Start />} />
+            <Route path="/work" element={<Work />} />
+            <Route path="/start" element={<Inquiry />} />
+            <Route path="/discovery" element={<Start />} />
             <Route path="/calculator" element={<CalculatorPage />} />
             <Route path="/admin" element={<Workspace />} />
             <Route path="/portal" element={<Workspace portal />} />

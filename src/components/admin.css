@@ -637,3 +637,8 @@ button.entry:hover {
     right: 15px;
   }
 }
+@media (min-width: 1100px) {
+  .figures.priorities {
+    grid-template-columns: repeat(auto-fit, minmax(138px, 1fr));
+  }
+}

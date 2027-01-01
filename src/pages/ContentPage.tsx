@@ -1,8 +1,11 @@
 import { Guide, Reading } from '../components/Guide'
 import { Link } from 'react-router-dom'
 import type { Content } from '../lib/publishing'
-import { Services, Industries, Ownership, Process } from '../components/sections'
+import { Challenges } from '../components/Showcase'
+import { lazy, Suspense } from 'react'
+import { Problems, Ownership, Process } from '../components/sections'
 import { ArrowRight } from 'lucide-react'
+const Flow = lazy(() => import('../components/flow').then(({ Flow }) => ({ default: Flow })))
 export default function ContentPage({
   path: key,
   site,
@@ -28,13 +31,59 @@ export default function ContentPage({
         }
       />
       <section className="wrap guideContent">
-        {key === 'solutions' && <Services />}
-        {key === 'industries' && <Industries detailed />}
+        {key === 'solutions' && (
+          <>
+            <Challenges />
+            <div className="related">
+              <Link to="/solutions/artificial-intelligence">
+                Explore AI-assisted tools <ArrowRight />
+              </Link>
+              <Link to="/work">
+                See our work <ArrowRight />
+              </Link>
+            </div>
+            <details className="my-8">
+              <summary>Browse more operational challenges</summary>
+              <Problems />
+            </details>
+          </>
+        )}
+        {key === 'industries' && (
+          <div className="related mb-10">
+            {['Transportation', 'Logistics', 'Fleet Management', 'Public Transit'].map((n) => (
+              <Link key={n} to={'/industries/' + n.toLowerCase().replaceAll(' ', '-')}>
+                {n} <ArrowRight />
+              </Link>
+            ))}
+          </div>
+        )}
+        {key === 'case-studies' && (
+          <Link className="link mb-8" to="/work">
+            View featured work <ArrowRight />
+          </Link>
+        )}
         {key === 'ownership' && <Ownership />}
         {key === 'process' && (
-          <div className="panel dark">
-            <Process example />
-          </div>
+          <>
+            <div className="panel dark">
+              <Process example />
+            </div>
+            <div className="wrap split story my-12">
+              <div>
+                <h2>What happens between steps?</h2>
+                <p>
+                  Follow a single transaction from the first sign of a problem to a measurable
+                  result. Use the arrows to move through the investigation.
+                </p>
+                <Link className="link" to="/pricing">
+                  How we price an engagement <ArrowRight />
+                </Link>
+              </div>
+              <Suspense fallback={<span>Loading diagram…</span>}>
+                <Flow />
+              </Suspense>
+            </div>
+          </>
         )}
         {key === 'contact' && (contact?.phone || contact?.email) && (
           <p>
@@ -58,18 +107,31 @@ export default function ContentPage({
         ))}
         <Reading key={key} path={key} body={body} />
         <div className="flex gap-4 flex-wrap mt-12">
-          <Link className="btn primary" to="/start">
+          <Link
+            className="btn primary"
+            to={
+              key.startsWith('solutions/') ? '/start?problem=' + encodeURIComponent(name) : '/start'
+            }
+          >
             Tell Us Your Problem <ArrowRight size={18} />
           </Link>
           <Link
             className="btn outlineBtn"
-            to={key === 'pricing' ? '/calculator' : key === 'process' ? '/ownership' : '/process'}
+            to={
+              key === 'about' || key === 'process'
+                ? '/ownership'
+                : key === 'pricing'
+                  ? '/calculator'
+                  : '/process'
+            }
           >
-            {key === 'pricing'
-              ? 'Calculate Your Potential Savings'
-              : key === 'process'
-                ? 'Compare Ownership Options'
-                : 'Explore Our Process'}
+            {key === 'about'
+              ? 'See what you own'
+              : key === 'pricing'
+                ? 'Calculate Your Potential Savings'
+                : key === 'process'
+                  ? 'Compare Ownership Options'
+                  : 'Explore Our Process'}
           </Link>
         </div>
       </section>

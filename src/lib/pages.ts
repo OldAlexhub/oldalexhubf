@@ -2,28 +2,30 @@ import { pilots } from './pilots.ts'
 import { industries, services, slug } from './content.ts'
 export const pages: Record<string, string[]> = {
   about: [
-    'Old Alex Hub, LLC',
-    'Your Operations. Our Technology. Your Ownership.',
-    'Based in Orlando, Florida, we help organizations work out why a process costs too much, takes too long or produces unreliable answers.',
-    'Bring a real example',
-    'An invoice that slipped through, a schedule that keeps changing or two reports that disagree can tell us more than a feature list. We start by following that example through your organization.',
-    'Choose a sustainable fix',
-    'Sometimes a policy change, staff training or an existing product solves the problem. When a custom system makes sense, we plan for handover from day one.',
+    'About Old Alex Hub · Orlando, Florida',
+    'We believe in democratizing technology.',
+    'Our mission is to reduce the power of technology monopolies by helping small and midsize companies own the software they rely on. We combine operations consulting and software engineering so businesses can decide how their systems evolve and who supports them.',
+    'Operational experience',
+    'Our work spans transportation, logistics, and workforce management. For Trans Voyage Taxi, we built tools that help passengers book rides, dispatchers assign trips, and drivers record fares.',
+    'How we measure success',
+    'We agree on a measure that matters to your business, such as time spent reconciling invoices or orders delivered on time. We compare the results of a pilot with your current process before recommending a wider rollout.',
+    'What ownership means',
+    'You decide where to host your software and who will maintain it. We agree on ownership terms up front and provide the source code, documentation, and data access covered by your agreement.',
   ],
   solutions: [
     'Our solutions',
     'Start with the work that gets stuck.',
-    'Explore the operational problems each service addresses, who it helps and what you could measure.',
+    'Choose a problem to see how we would investigate it, what we could build and how to check whether it helped.',
   ],
   industries: [
     'Industries',
     'How would this work in your industry?',
-    'We work across industries. These examples illustrate possible engagements and do not represent client results.',
+    'Our experience spans transportation, logistics, workforce management and day-to-day operations. Explore an illustrative pilot for your industry.',
   ],
   process: [
-    'Our process',
+    'How we work',
     'Four phases. A decision at each step.',
-    'Start with a free consultation. Decide whether to commission research and whether to proceed with implementation separately.',
+    'A free consultation comes first. You decide separately whether to commission research and whether to build. We agree on ownership, training and handover before development starts.',
   ],
   ownership: [
     'Ownership',
@@ -38,6 +40,8 @@ export const pages: Record<string, string[]> = {
     'Pricing',
     'Understand the cost before committing.',
     'Start with a free 60-minute conversation. We agree on the scope and price of research before work begins.',
+    'What shapes your proposal',
+    'Every implementation receives an individual proposal. Company size and operational complexity affect rollout and training. Development work depends on the integrations, data migration and features you need. Infrastructure and ongoing support are priced separately so you can choose who runs the system.',
     'Research and implementation',
     'Research pricing reflects the size of the operation, access to data and the questions to answer. The proposal is included. Keep the findings whether you build with us or take another path. An agreed credit may apply to implementation.',
     'Compare the full cost',
@@ -46,7 +50,7 @@ export const pages: Record<string, string[]> = {
   'case-studies': [
     'Case studies',
     'What would count as a result?',
-    'We publish verified client work only with approval. No verified case studies are currently available.',
+    'These examples show how to measure a change. For work we’ve built, visit Our Work.',
     'Illustration · Invoice reconciliation',
     'An accounts team could match invoice lines to approved orders and review exceptions. To test the change, compare handling time, missed discrepancies and duplicate payments across similar invoice batches.',
     'Illustration · Shift planning',
@@ -64,7 +68,7 @@ export const pages: Record<string, string[]> = {
   contact: [
     'Contact',
     'Tell us what happened last time.',
-    'Reach Old Alex Hub, LLC in Orlando, Florida through our discovery form. We use your preferred contact method to arrange a conversation.',
+    'Reach Old Alex Hub, LLC in Orlando, Florida to arrange a free consultation. We’ll follow up by email.',
     'What to bring',
     'Describe a frustrating task, who it affects and what a better outcome looks like. No technical requirements are needed. Leave out passwords, private customer records and sensitive personal information.',
   ],

@@ -6,7 +6,13 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const origin = env.VITE_SITE_URL || 'http://localhost:3000'
   const proxy = { '/api': { target: env.API_URL || 'http://127.0.0.1:4000', changeOrigin: true } }
-  const routes = ['', ...Object.keys(pages), 'calculator', 'start']
+  const routes = [
+    '',
+    ...Object.keys(pages).filter((k) => !k.startsWith('industries/')),
+    'work',
+    'calculator',
+    'start',
+  ]
   const sitemap =
     '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
     routes

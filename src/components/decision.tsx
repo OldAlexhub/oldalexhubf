@@ -11,13 +11,13 @@ export function Decision({
   const [status, set] = useState(''),
     [error, msg] = useState('')
   return (
-    <article>
+    <article className="proposalReview">
       <span className="eyebrow">
         {proposal.number} · v{proposal.revision}
       </span>
       <h2>{status || proposal.status}</h2>
       {Object.entries(proposal.content).map(([key, value]) => (
-        <div key={key}>
+        <div className={key === 'Payable' ? 'payable' : ''} key={key}>
           <b>{key}</b>
           <p className="whitespace-pre-line">{String(value)}</p>
         </div>

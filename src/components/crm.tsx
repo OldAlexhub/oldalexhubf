@@ -33,6 +33,7 @@ function exportCsv(leads: Row[]) {
 function LeadEditor({ lead, users, act }: { lead: Row; users: Row[]; act: Action }) {
   const path = 'admin/leads/' + lead._id
   const { data: info } = useResource(path)
+  const [invitation, saveLink] = useState<{ path: string; url: string }>()
   return (
     <div className="panel space-y-4">
       <h3>{lead.company}</h3>
@@ -42,6 +43,43 @@ function LeadEditor({ lead, users, act }: { lead: Row; users: Row[]; act: Action
           {lead.email}
         </a>
       </p>
+      {info?.lead?.inquiry && (
+        <details open={!info.discovery}>
+          <summary>Initial inquiry</summary>
+          <Values
+            data={Object.fromEntries(
+              Object.entries(info.lead.inquiry).filter(
+                ([key, v]) => v && !['consent', 'fax', 'company', 'name', 'email'].includes(key),
+              ),
+            )}
+          />
+        </details>
+      )}
+      {info &&
+        !info.discovery &&
+        ['Qualified', 'Discovery Scheduled'].includes(lead.stage) &&
+        !lead.archived && (
+          <div>
+            <button
+              className="link"
+              onClick={() =>
+                act(async () => {
+                  const { key } = await api(path + '/discovery', {})
+                  saveLink({ path, url: location.origin + '/discovery#invite=' + key })
+                }, 'Discovery link created')
+              }
+            >
+              Create discovery link
+            </button>
+            {invitation?.path === path && (
+              <label>
+                Private link for {lead.email} · Single use, expires in 7 days. Creating a new link
+                replaces this one.
+                <input value={invitation.url} readOnly onFocus={(e) => e.target.select()} />
+              </label>
+            )}
+          </div>
+        )}
       {info?.discovery && (
         <details open>
           <summary>Discovery answers</summary>
@@ -327,7 +365,7 @@ export function Leads(props: OfficeProps) {
     <>
       <div className="toolbar">
         {discovery ? (
-          <a href="/start" target="_blank" rel="noreferrer" className="btn primary">
+          <a href="/discovery" target="_blank" rel="noreferrer" className="btn primary">
             Open discovery form
           </a>
         ) : (

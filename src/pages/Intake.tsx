@@ -11,8 +11,10 @@ const options: Record<string, string[]> = {
   method: ['Email', 'Phone'],
   revenue: ranges,
 }
-const key = 'oah-intake-v1'
+
 export default function Intake({ problem }: { problem: string }) {
+  const [invitation] = useState(() => new URLSearchParams(location.hash.slice(1)).get('invite'))
+  const key = 'oah-intake-v1' + (invitation ? '-' + invitation.slice(-12) : '')
   const { register, getValues, watch, reset } = useForm<Record<string, any>>({
     defaultValues: { country: 'United States', category: problem, method: 'Email' },
   })
@@ -25,7 +27,7 @@ export default function Intake({ problem }: { problem: string }) {
     try {
       saved(!!localStorage.getItem(key))
     } catch {}
-  }, [])
+  }, [key])
   function go(n: number) {
     set(n)
     msg('')
@@ -62,7 +64,7 @@ export default function Intake({ problem }: { problem: string }) {
         msg('Check your answers and confirm consent. ' + values.error.issues[0].message)
         return
       }
-      await api('intake', values.data)
+      await api('intake', { ...values.data, invitation: invitation ?? undefined })
       save('Clear')
       go(5)
     } catch (e) {
@@ -154,7 +156,13 @@ export default function Intake({ problem }: { problem: string }) {
                   )
                 })}
               </div>
-              <input hidden tabIndex={-1} autoComplete="off" {...register('fax')} />
+              <input
+                style={{ display: 'none' }}
+                hidden
+                tabIndex={-1}
+                autoComplete="off"
+                {...register('fax')}
+              />
               {step === 4 && (
                 <label className="mt-5">
                   <input required type="checkbox" {...register('consent')} />I agree to the use of

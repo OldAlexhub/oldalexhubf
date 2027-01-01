@@ -9,7 +9,7 @@ import {
   Inbox,
   UsersRound,
   Building2,
-  TrendingUp,
+  FileText,
   BriefcaseBusiness,
   Wallet,
   HandCoins,
@@ -65,6 +65,7 @@ export function Dashboard({ o, admin }: OfficeProps) {
     open = pipeline.slice(4, 11)
   const stats = metrics.data?.stats || {}
   const amounts: Record<string, number | null> = {
+    'New leads': total(['New']),
     'Total leads': count,
     'Qualified leads': total(['Qualified']),
     'Conversion rate %': count ? (100 * total(['Won'])) / count : null,
@@ -111,6 +112,7 @@ export function Dashboard({ o, admin }: OfficeProps) {
                     {
                       'Qualified leads': 'Qualified',
                       'Conversion rate %': 'Won',
+                      'New leads': 'New',
                       'Open leads': 'Pipeline',
                       'Pipeline value ($)': 'Pipeline',
                       'Average sales cycle (days)': 'Won',
@@ -164,7 +166,7 @@ export function Dashboard({ o, admin }: OfficeProps) {
               Add organization
             </button>
             <a className="textAction" href="/start" target="_blank" rel="noreferrer">
-              View discovery form <ArrowUpRight size={16} />
+              View inquiry form <ArrowUpRight size={16} />
             </a>
           </div>
           <svg className="waves" viewBox="0 0 400 240" aria-hidden="true">
@@ -186,17 +188,18 @@ export function Dashboard({ o, admin }: OfficeProps) {
           </svg>
         </div>
       ) : (
-        <div className="figures">
+        <div className="figures priorities">
           {[
-            { key: 'Total leads', view: 'Leads', icon: UsersRound },
-            { key: 'Pipeline value ($)', view: 'Leads', icon: TrendingUp },
+            { key: 'New leads', view: 'Leads', icon: UsersRound },
+            ...(admin ? [{ key: 'Proposals outstanding', view: 'Proposals', icon: FileText }] : []),
+            { key: 'Collected revenue ($)', view: 'Payments', icon: HandCoins },
             { key: 'Active projects', view: 'Projects', icon: BriefcaseBusiness },
             { key: 'Outstanding invoices ($)', view: 'Invoices', icon: Wallet },
           ].map(({ key, view, icon: Icon }) => (
             <button
               key={key}
               className="panel figure"
-              onClick={() => go(view, key.includes('Pipeline') ? { stage: 'Pipeline' } : {})}
+              onClick={() => go(view, key === 'New leads' ? { stage: 'New' } : {})}
             >
               <Icon />
               {key.replace(' ($)', '')}
@@ -208,7 +211,7 @@ export function Dashboard({ o, admin }: OfficeProps) {
       <div className="homeCols">
         <div className="panel">
           <div className="headingLine">
-            <h3>Needs attention</h3>
+            <h3>Follow-ups and deadlines</h3>
             <span className="tag">{shortDate(today())}</span>
           </div>
           {!metrics.data ? (

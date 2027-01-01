@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom'
 import { useLocation } from 'react-router-dom'
 import { useState } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { ArrowUpRight, ChevronDown, Menu, X, UserRound } from 'lucide-react'
+import { ArrowUpRight, Menu, X, UserRound } from 'lucide-react'
 import { Button } from './ui/button'
-import { services } from '../lib/content'
+
 export function Brand({ full = false }: { full?: boolean }) {
   return (
     <Link to="/" className={full ? 'brandFull' : 'brand'} aria-label="Old Alex Hub">
@@ -16,12 +16,10 @@ export function Brand({ full = false }: { full?: boolean }) {
   )
 }
 const links = [
-  ['industries', 'Industries'],
-  ['process', 'Our Process'],
-  ['ownership', 'Ownership'],
-  ['pricing', 'Pricing'],
-  ['insights', 'Insights'],
-  ['about', 'About'],
+  ['solutions', 'Solutions'],
+  ['process', 'How We Work'],
+  ['work', 'Our Work'],
+  ['about', 'About Us'],
 ]
 export function Frame({
   children,
@@ -31,12 +29,10 @@ export function Frame({
   settings?: Record<string, string>
 }) {
   const [query] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }))
-  const [open, toggle] = useState(false),
-    [menu, set] = useState(false)
+  const [open, toggle] = useState(false)
   const path = useLocation().pathname
   const close = () => {
     toggle(false)
-    set(false)
   }
   return (
     <QueryClientProvider client={query}>
@@ -60,29 +56,15 @@ export function Frame({
             >
               <Brand />
               <nav className={open ? 'open' : ''} aria-label="Main">
-                <div
-                  className="drop"
-                  onMouseLeave={() => set(false)}
-                  onBlur={(e) => {
-                    if (!e.currentTarget.contains(e.relatedTarget)) set(false)
-                  }}
-                >
-                  <button aria-expanded={menu} onClick={() => set(!menu)}>
-                    Solutions <ChevronDown size={14} />
-                  </button>
-                  {menu && (
-                    <div>
-                      <Link to="/solutions">All solutions</Link>
-                      {services.map(([k, n]) => (
-                        <Link key={k} to={'/solutions/' + k}>
-                          {n}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                <Link className="mobile" to="/start">
+                  Tell Us Your Problem
+                </Link>
                 {links.map(([url, label]) => (
-                  <Link key={url} to={'/' + url}>
+                  <Link
+                    aria-current={path.split('/')[1] === url ? 'page' : undefined}
+                    key={url}
+                    to={'/' + url}
+                  >
                     {settings[url] || label}
                   </Link>
                 ))}
@@ -116,13 +98,19 @@ export function Frame({
             <div className="wrap">
               <div>
                 <Brand />
-                <p>{settings.footer || 'Your Operations. Our Technology. Your Ownership.'}</p>
+                <p>
+                  {settings.footer ||
+                    'Operations consulting and software engineering · Orlando, Florida'}
+                </p>
               </div>
               <div className="flex flex-wrap gap-5 text-sm">
                 {[
                   ...links,
-                  ['solutions', 'Solutions'],
-                  ['calculator', 'Calculator'],
+                  ['ownership', 'Ownership'],
+                  ['pricing', 'Pricing'],
+                  ['industries', 'Industries'],
+                  ['insights', 'Insights'],
+                  ['calculator', 'Build vs. Buy'],
                   ['case-studies', 'Case studies'],
                   ['contact', 'Contact'],
                   ['privacy', 'Privacy'],
@@ -130,7 +118,7 @@ export function Frame({
                   ['portal', 'Client Portal'],
                 ].map(([k, v]) => (
                   <Link key={k} to={'/' + k}>
-                    {v}
+                    {settings[k] || v}
                   </Link>
                 ))}
               </div>

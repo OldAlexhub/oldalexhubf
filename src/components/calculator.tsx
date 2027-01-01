@@ -36,11 +36,13 @@ export function Calculator({
   initial?: Inputs
 }) {
   const [inputs, set] = useState(initial),
+    [advanced, expand] = useState(false),
     [annual, toggle] = useState(false),
     [error, message] = useState('')
   const valid = assumptions.safeParse(inputs)
   const r = valid.success ? compare(inputs) : null
   async function download() {
+    message('')
     try {
       const res = await fetch('/api/comparison.pdf', {
         method: 'POST',
@@ -62,27 +64,34 @@ export function Calculator({
     <div className="split">
       <div>
         <div className="fields">
-          {(Object.keys(fields) as (keyof Inputs)[]).slice(0, compact ? 4 : undefined).map((k) => {
-            const integer = ['years', 'users', 'subscriptions'].includes(k)
-            return (
-              <label key={k}>
-                {fields[k]}
-                <input
-                  type="number"
-                  min={integer ? 1 : 0}
-                  max={k === 'years' ? 10 : fields[k].includes('%') ? 50 : 1e8}
-                  step={integer ? 1 : 0.01}
-                  value={isNaN(inputs[k]) ? '' : inputs[k]}
-                  onChange={(e) => set({ ...inputs, [k]: e.target.valueAsNumber })}
-                />
-              </label>
-            )
-          })}
+          {(Object.keys(fields) as (keyof Inputs)[])
+            .slice(0, compact || !advanced ? 4 : undefined)
+            .map((k) => {
+              const integer = ['years', 'users', 'subscriptions'].includes(k)
+              return (
+                <label key={k}>
+                  {fields[k]}
+                  <input
+                    type="number"
+                    min={integer ? 1 : 0}
+                    max={k === 'years' ? 10 : fields[k].includes('%') ? 50 : 1e8}
+                    step={integer ? 1 : 0.01}
+                    value={isNaN(inputs[k]) ? '' : inputs[k]}
+                    onChange={(e) => set({ ...inputs, [k]: e.target.valueAsNumber })}
+                  />
+                </label>
+              )
+            })}
         </div>
+        {!compact && (
+          <button className="link my-4" aria-expanded={advanced} onClick={() => expand(!advanced)}>
+            {advanced ? 'Hide' : 'Show'} advanced assumptions {advanced ? '−' : '+'}
+          </button>
+        )}
         <p className="text-sm">
-          Illustrative estimates in USD. Monthly expense includes all subscriptions and users.
-          Prices and seat counts compound annually. Other annual costs are paid at the start of each
-          year. Labor savings affect net benefit only.
+          Example inputs in USD, separate from any project quote. Monthly expense includes all
+          subscriptions and users. Prices and seat counts compound annually. Other annual costs are
+          paid at the start of each year. Labor savings affect net benefit only.
         </p>
         {compact ? (
           <Link
@@ -95,7 +104,14 @@ export function Calculator({
             Open full calculator →
           </Link>
         ) : (
-          <button className="link" onClick={() => set(sample)}>
+          <button
+            className="link"
+            onClick={() => {
+              set(sample)
+              toggle(false)
+              message('')
+            }}
+          >
             Restore example
           </button>
         )}
@@ -106,7 +122,7 @@ export function Calculator({
           nonnegative costs with at most two decimals.
         </p>
       ) : (
-        <div className="panel min-w-0">
+        <div className="panel min-w-0 costResults">
           <span className="eyebrow">
             {inputs.years} year net {r.savings < 0 ? 'cost increase' : 'savings'}
           </span>
@@ -139,7 +155,17 @@ export function Calculator({
                 {annual ? 'Annual' : 'Cumulative'} cost · switch view
               </button>
               <ResponsiveContainer width="100%" height={245}>
-                <LineChart data={r.annual.slice(0, inputs.years)} margin={{ right: 15 }}>
+                <LineChart
+                  data={
+                    annual
+                      ? r.annual.slice(0, inputs.years)
+                      : [
+                          { year: 0, buy: 0, build: inputs.implementation + inputs.migration },
+                          ...r.annual.slice(0, inputs.years),
+                        ]
+                  }
+                  margin={{ right: 15 }}
+                >
                   <CartesianGrid vertical={false} />
                   <XAxis
                     type="number"
@@ -162,6 +188,7 @@ export function Calculator({
                     name="Subscriptions"
                     dataKey={annual ? 'subscription' : 'buy'}
                     stroke="#2563eb"
+                    dot={inputs.years === 1}
                     strokeWidth={3}
                     isAnimationActive={false}
                   />
@@ -169,6 +196,7 @@ export function Calculator({
                     name="Ownership"
                     dataKey={annual ? 'custom' : 'build'}
                     stroke="#087b71"
+                    dot={inputs.years === 1}
                     strokeWidth={3}
                     isAnimationActive={false}
                   />
@@ -186,7 +214,7 @@ export function Calculator({
               <button className="btn primary" onClick={download}>
                 Download PDF report
               </button>
-              {error}
+              {error && <p role="alert">{error}</p>}
               <Link to="/start?problem=Expensive%20software%20subscriptions" className="link mt-5">
                 Discuss these estimates →
               </Link>

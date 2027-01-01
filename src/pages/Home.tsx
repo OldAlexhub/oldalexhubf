@@ -1,9 +1,7 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Calculator } from 'lucide-react'
-import { Calculator as Comparison } from '../components/calculator'
-import { Flow } from '../components/flow'
-import { Problems, Process, Industries, Services } from '../components/sections'
-import { Button } from '../components/ui/button'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
+import { Process } from '../components/sections'
+import { Challenges, Project, Connect } from '../components/Showcase'
 export default function Home() {
   return (
     <>
@@ -23,89 +21,74 @@ export default function Home() {
           }),
         }}
       />
-      <div className="hero">
-        <div className="wrap heroInner">
-          <div className="pitch">
+      <div className="mast">
+        <div className="wrap">
+          <div className="mastCopy">
             <span className="eyebrow">Operations &amp; Technology Consulting</span>
             <h1>
-              Stop Renting
+              We solve operational
               <br />
-              Your Solutions.
+              problems with
               <br />
-              <em>Start Owning Them.</em>
+              <em>technology you own.</em>
             </h1>
             <p>
-              We help businesses uncover operational inefficiencies, reduce unnecessary costs, and
-              build custom technology they can own.
+              We help small and midsize companies cut costs and simplify daily work with custom
+              software they own and control.
             </p>
-            <div className="flex flex-wrap gap-3">
-              <Button asChild>
-                <Link to="/start">
-                  Tell Us Your Problem <ArrowRight size={19} />
-                </Link>
-              </Button>
-              <Button asChild variant="outline">
-                <Link to="/calculator">
-                  <Calculator size={18} />
-                  Calculate Your Potential Savings
-                </Link>
-              </Button>
+            <div className="mastActions">
+              <Link className="btn primary" to="/start">
+                Tell Us Your Problem <ArrowRight size={18} />
+              </Link>
+              <Link className="link" to="/work">
+                Explore Our Work <ArrowUpRight />
+              </Link>
             </div>
           </div>
-          <Flow />
+          <div className="beacon">
+            <img src="/beacon.webp" width="1402" height="1122" fetchPriority="high" alt="" />
+          </div>
         </div>
       </div>
-      <Problems />
-      <div className="dark">
+      <div className="solutionsBand">
         <section className="wrap">
-          <span className="eyebrow">Our process</span>
-          <h2>From first conversation to handover</h2>
-          <Process />
-        </section>
-      </div>
-      <section className="wrap">
-        <span className="eyebrow">Our solutions</span>
-        <h2>Where we can help</h2>
-        <Services />
-      </section>
-      <div className="tint">
-        <section className="wrap split">
-          <div>
-            <span className="eyebrow">Ownership</span>
-            <h2>Built for You. Owned by You.</h2>
-          </div>
-          <div>
-            <p>
-              Run the application on your infrastructure or have us manage it. Your agreed source
-              code, documentation and data travel with you.
-            </p>
-            <Link className="link" to="/ownership">
-              Compare hosting options <ArrowRight />
+          <span className="eyebrow">Solutions</span>
+          <div className="headingPair">
+            <h2>What’s slowing you down?</h2>
+            <Link className="link" to="/solutions">
+              All solutions <ArrowRight />
             </Link>
           </div>
+          <Challenges preview />
         </section>
       </div>
+      <Project />
       <section className="wrap">
-        <h2>Build or buy?</h2>
-        <Comparison compact />
-      </section>
-      <section className="wrap">
-        <span className="eyebrow">Industries</span>
-        <h2>Different industries, shared challenges</h2>
-        <Industries />
-      </section>
-      <div className="dark">
-        <section className="wrap centered">
-          <h2>
-            You Know the Problem.
-            <br />
-            Let&apos;s Find the Solution.
-          </h2>
-          <Link className="btn primary" to="/start">
-            Start a Conversation <ArrowRight />
+        <span className="eyebrow">How we work</span>
+        <div className="headingPair">
+          <h2>From first call to handover</h2>
+          <Link className="link" to="/process">
+            Our process <ArrowRight />
           </Link>
-        </section>
-      </div>
+        </div>
+        <Process />
+      </section>
+      <section className="wrap split story">
+        <div>
+          <span className="eyebrow">What we believe</span>
+          <h2>Software ownership should be within reach for every business.</h2>
+        </div>
+        <div>
+          <p>
+            We believe in democratizing technology. Small and midsize companies should be able
+            to change providers without losing their data or rebuilding the software they rely on.
+          </p>
+          <Link className="link" to="/about">
+            About Old Alex Hub <ArrowRight />
+          </Link>
+        </div>
+      </section>
+      <Connect />
     </>
   )
 }

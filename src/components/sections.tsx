@@ -179,7 +179,7 @@ export function Ownership() {
       <h3>
         {managed
           ? 'You Own It. We Host It. We Maintain It.'
-          : 'You Own It. You Host It. We Maintain It.'}
+          : 'You host it. Maintenance is optional.'}
       </h3>
       <table>
         <thead>

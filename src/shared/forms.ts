@@ -125,3 +125,18 @@ export const intake = z
   })
 export const revenueLower = [0, 1e6, 5e6, 20e6, 100e6, 500e6]
 export const roles = ['admin', 'staff', 'client'] as const
+
+export const inquiry = z.object({
+  name: z.string().trim().min(1).max(100),
+  company: z.string().trim().min(1).max(160),
+  email: z.email().max(254).toLowerCase(),
+  industry: z.string().trim().min(1).max(120),
+  employees: z
+    .string()
+    .trim()
+    .regex(/^[1-9]\d{0,8}$/, 'Enter a positive employee count.'),
+  problem: z.string().trim().min(1).max(2500),
+  phone: z.string().trim().max(45).optional(),
+  consent: z.literal(true),
+  fax: z.literal('').optional(),
+})

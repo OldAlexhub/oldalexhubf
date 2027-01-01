@@ -9,7 +9,7 @@ export default function CalculatorPage() {
     ...Object.fromEntries(Object.entries(q).map(([k, v]) => [k, Number(v)])),
   })
   return (
-    <section className="wrap">
+    <section className="wrap calcPage">
       <span className="eyebrow">Financial comparison</span>
       <h1>Build or buy?</h1>
       <p>

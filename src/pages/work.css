@@ -1,0 +1,143 @@
+.workTitle {
+  padding-block: clamp(40px, 5vw, 84px);
+}
+#main .workTitle h1 {
+  margin-bottom: 0;
+}
+.workNotes,
+.demoGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5%;
+  padding: 48px 0;
+}
+.workNotes h3 {
+  font-size: 21px;
+}
+.demoGrid {
+  grid-template-columns: 0.8fr 1.25fr;
+  align-items: start;
+  padding: 0;
+}
+.demoPick {
+  margin-bottom: 35px;
+}
+.demoPick button,
+.planSwitch button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  width: 100%;
+  border-radius: 6px;
+  font-weight: 600;
+  text-align: start;
+}
+.demoPick svg:last-child {
+  margin-inline-start: auto;
+}
+.demoPick button:hover,
+.planSwitch button:hover {
+  background: #e2ebf5;
+}
+.demoGrid button[aria-pressed='true'] {
+  background: #10335a;
+  color: white;
+}
+.demoSheet {
+  background: white;
+  padding: clamp(18px, 2.6vw, 40px);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 16px 46px -32px #08213a55;
+}
+.demoSheet > small:first-child {
+  display: block;
+  color: #646f82;
+  margin-bottom: 25px;
+}
+.demoSheet label {
+  max-width: 380px;
+}
+.demoSheet input[type='range'] {
+  padding: 0;
+  accent-color: #1a5488;
+  margin: 18px 0;
+}
+.demoSheet :is(td, th) {
+  padding: 10px 6px;
+  font-size: 14px;
+}
+.readout,
+.bars,
+.planSwitch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 22px 0;
+  gap: 4px;
+}
+.planSwitch button {
+  justify-content: center;
+  padding: 10px;
+  font-size: 14px;
+}
+.bars {
+  align-items: flex-end;
+}
+.bars button {
+  width: 13%;
+  padding: 6px;
+  border-radius: 5px;
+  font-size: 13px;
+}
+.bars i {
+  display: block;
+  width: 70%;
+  margin: 5px auto;
+  background: #8caecc;
+  border-radius: 3px;
+  transition: height 0.3s;
+}
+.bars [aria-pressed='true'] i {
+  background: #f7ca7f;
+}
+.finding {
+  background: #edf5f7;
+  border-inline-start: 3px solid #246e75;
+  padding: 14px;
+  font-size: 14px;
+}
+.portfolio a:hover {
+  color: #215985;
+}
+.portfolio h2 {
+  font-size: clamp(29px, 3vw, 42px);
+  margin-bottom: 10px;
+}
+@media (max-width: 950px) {
+  .demoGrid,
+  .workNotes {
+    grid-template-columns: 100%;
+    gap: 26px;
+  }
+  .workNotes p {
+    margin-bottom: 0;
+  }
+  .demoSheet :is(td, th) {
+    font-size: clamp(10px, 2.8vw, 14px);
+    padding: 11px 2px;
+  }
+  .demoSheet .btn {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .readout {
+    flex-wrap: wrap;
+  }
+  .bars button {
+    font-size: 11px;
+    padding: 6px 2px;
+  }
+}

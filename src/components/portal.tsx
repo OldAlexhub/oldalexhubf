@@ -100,13 +100,26 @@ export function Portal({ act }: { act: Action }) {
   const { data: o, error } = useResource('portal')
   const [tab, set] = useState('Overview')
   if (!o) return <p>{error?.message || 'Loading portal…'}</p>
+  const handover = o.files.filter((f: Row) =>
+    ['Ownership', 'Documentation', 'Deliverable'].includes(f.kind),
+  )
+  const documents = o.files.filter((f: Row) => !handover.includes(f))
+  const featured: Row = {
+    Projects: o.groups.Projects,
+    Research: o.research,
+    Proposals: o.proposals,
+    Documents: documents,
+    'Ownership & handover': handover,
+    Invoices: o.groups.Invoices,
+  }
   const tabs = [
     'Overview',
+    ...Object.keys(featured),
+    'Support Tickets',
     'Discovery',
-    'Research',
-    'Proposals',
-    'Documents',
-    ...Object.keys(o.groups),
+    ...Object.keys(o.groups).filter(
+      (k) => !(k in featured) && k !== 'Support Tickets' && o.groups[k].length,
+    ),
   ]
   return (
     <div className="office">
@@ -122,16 +135,21 @@ export function Portal({ act }: { act: Action }) {
         <h2>{tab}</h2>
         {tab === 'Overview' && (
           <>
-            <p>Review your organization’s shared records or submit a request.</p>
+            {o.groups.Projects.map((project: Row, i: number) => (
+              <button className="row flex-wrap" key={i} onClick={() => set('Projects')}>
+                {project.name} · {project.status}
+                <progress max="100" value={project.progress || 0} />
+                {project.progress || 0}%
+              </button>
+            ))}
+            <p>Choose a section to review your shared records.</p>
             <div className="tiles">
-              {Object.entries({ Proposals: o.proposals, Documents: o.files, ...o.groups }).map(
-                ([k, v]) => (
-                  <button key={k} className="panel" onClick={() => set(k)}>
-                    {k}
-                    <h3>{(v as Row[]).length}</h3>
-                  </button>
-                ),
-              )}
+              {Object.entries(featured).map(([k, v]) => (
+                <button key={k} className="panel" onClick={() => set(k)}>
+                  {k}
+                  <h3>{(v as Row[]).length}</h3>
+                </button>
+              ))}
             </div>
             <button className="btn primary" onClick={() => set('Support Tickets')}>
               Request support or data export
@@ -176,13 +194,14 @@ export function Portal({ act }: { act: Action }) {
               {
                 Discovery: o.discovery,
                 Research: o.research,
-                Documents: o.files,
+                Documents: documents,
+                'Ownership & handover': handover,
                 Proposals: o.proposals,
               } as Row
             )[tab]
           )?.length && <p>No shared records yet.</p>}
-        {tab === 'Documents' &&
-          o.files.map((f: Row) => (
+        {(tab === 'Documents' || tab === 'Ownership & handover') &&
+          featured[tab].map((f: Row) => (
             <a key={f._id} className="row" href={'/api/files/' + f._id}>
               {f.kind} · {f.name} · PDF
             </a>
