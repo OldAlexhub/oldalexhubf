@@ -668,4 +668,10 @@ export default function Workspace({ portal = false }: { portal?: boolean }) {
       </div>
       {message && (
         <button role="status" className="notice" onClick={() => msg('')}>
- 
+          {message} ×
+        </button>
+      )}
+      {me.data.role === 'client' ? <Portal act={act} /> : <Admin user={me.data} act={act} />}
+    </div>
+  )
+}
