@@ -1,3 +1,6 @@
+import { useEffect } from 'react'
+import { api } from '../lib/api'
+import type { Row } from './workspace'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -26,7 +29,9 @@ const fields: Record<keyof Inputs, string> = {
   migration: 'Migration ($)',
   future: 'Development at end of year one ($)',
   labor: 'Monthly labor savings ($)',
-  discount: 'Annual discount rate (%)',operatingIncrease:'Annual operating cost increase (%)',
+  discount: 'Annual discount rate (%)',
+  delay: 'Months before OAH service starts',
+  operatingIncrease: 'Annual operating cost increase (%)',
 }
 export function Calculator({
   compact = false,
@@ -67,16 +72,18 @@ export function Calculator({
           {(Object.keys(fields) as (keyof Inputs)[])
             .slice(0, compact || !advanced ? 4 : undefined)
             .map((k) => {
-              const integer = ['years', 'users', 'subscriptions'].includes(k)
+              const integer = ['years', 'users', 'subscriptions', 'delay'].includes(k)
               return (
                 <label key={k}>
                   {fields[k]}
                   <input
                     type="number"
-                    min={integer ? 1 : 0}
-                    max={k === 'years' ? 10 : fields[k].includes('%') ? 50 : 1e8}
+                    min={integer && k !== 'delay' ? 1 : 0}
+                    max={
+                      k === 'years' ? 10 : k === 'delay' ? 120 : fields[k].includes('%') ? 50 : 1e8
+                    }
                     step={integer ? 1 : 0.01}
-                    value={Number.isNaN(inputs[k]) ? '' : inputs[k]??0}
+                    value={Number.isNaN(inputs[k]) ? '' : (inputs[k] ?? 0)}
                     onChange={(e) => set({ ...inputs, [k]: e.target.valueAsNumber })}
                   />
                 </label>
@@ -91,8 +98,10 @@ export function Calculator({
         <p className="text-sm">
           Example inputs in USD, separate from any project quote. Monthly expense includes all
           subscriptions and users. Prices and seat counts compound annually. Other annual costs are
-          paid at the start of each year. Labor savings affect net benefit only.
+          paid at the start of each year. Labor savings affect net benefit only. The default service
+          start is day 61. Change the delay in advanced assumptions to compare other terms.
         </p>
+        {!compact && r && <Alternatives base={inputs} />}
         {compact ? (
           <Link
             className="link"
@@ -107,7 +116,7 @@ export function Calculator({
           <button
             className="link"
             onClick={() => {
-              set(sample)
+              set({ ...sample, implementation: 1440, maintenance: 2000, delay: 2 })
               toggle(false)
               message('')
             }}
@@ -223,5 +232,129 @@ export function Calculator({
         </div>
       )}
     </div>
+  )
+}
+function Alternatives({ base }: { base: Inputs }) {
+  const [sources, load] = useState<Row>(),
+    [job, pick] = useState(0),
+    [result, set] = useState<Row>(),
+    [error, msg] = useState('')
+  const [values, assign] = useState<Row>({})
+  useEffect(() => {
+    api('public/benchmarks')
+      .then((r) => load(r.benchmarks))
+      .catch(() => msg('Benchmarks unavailable.'))
+  }, [])
+  const key = JSON.stringify({ values, job, base })
+  const wage = sources?.jobs[job]
+  return (
+    <details className="my-6">
+      <summary className="font-semibold">Compare hiring and outsourced engineering</summary>
+      <p>
+        Use the same monthly workload and scope. Enter zero for confirmed exclusions. Compare the
+        ownership inputs above against these recurring alternatives.
+      </p>
+      {wage && (
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault()
+            msg('')
+            try {
+              const fields = Object.fromEntries(
+                [...new FormData(e.currentTarget)].map(([k, v]) => [k, Number(v)]),
+              )
+              set({ ...(await api('public/alternatives', { base, ...fields })), key })
+            } catch (e) {
+              msg((e as Error).message)
+            }
+          }}
+        >
+          <label>
+            US wage benchmark
+            <select
+              value={job}
+              onChange={(e) => {
+                pick(+e.target.value)
+                assign({ ...values, hourly: undefined })
+              }}
+            >
+              {sources!.jobs.map((x: Row, i: number) => (
+                <option key={i} value={i}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p>
+            <a className="underline" href={wage.url}>
+              {wage.period} wage table
+            </a>{' '}
+            · {usd(wage.annual)} annual mean.{' '}
+            <a href={sources!.benefits.url} className="underline">
+              {sources!.benefits.period} compensation mix
+            </a>
+            . Reviewed {wage.reviewed}.
+          </p>
+          <div className="fields">
+            {Object.entries({
+              hourly: 'Hourly wage ($)',
+              hours: 'Hours needed monthly',
+              benefits: 'Benefits share of compensation (%)',
+              management: 'Management per month ($)',
+              infrastructure: 'Infrastructure per month ($)',
+              outsourced: 'Outsourcing quote per month ($)',
+              setup: 'Outsourcing setup ($)',
+            }).map(([k, label]) => (
+              <label key={k}>
+                {label}
+                <input
+                  type="number"
+                  min={0}
+                  step=".01"
+                  name={k}
+                  required
+                  value={
+                    values[k] ??
+                    (k === 'hourly' ? wage.hourly : k === 'benefits' ? sources!.benefits.share : '')
+                  }
+                  onChange={(e) => assign({ ...values, [k]: e.target.value })}
+                />
+              </label>
+            ))}
+          </div>
+          <button className="btn primary">Compare four options</button>
+        </form>
+      )}
+      {error && <p role="alert">{error}</p>}
+      {result?.key === key && (
+        <>
+          <p>
+            Monthly wages {usd(result.wages)} plus benefits {usd(result.benefits)}. Management and
+            infrastructure apply to hiring and outsourcing. Positive savings favor ownership.
+          </p>
+          {result.rows.map((r: Row, i: number) => (
+            <article key={i}>
+              <h3>
+                {['Subscriptions', 'Internal hiring', 'Outsourced engineering', 'Old Alex Hub'][i]}
+              </h3>
+              {[1, 3, 5, 10].map((y) => (
+                <div key={y}>
+                  Year {y} · {usd(r.list[y - 1])}
+                </div>
+              ))}
+              {i !== 3 && (
+                <p>
+                  {base.years}-year savings {usd(r.saving)} · ROI{' '}
+                  {r.roi == null ? 'Unavailable' : r.roi + '%'} ·{' '}
+                  {r.crossing
+                    ? 'Break-even at month ' + r.crossing
+                    : 'Break-even is not reached within the selected period.'}
+                </p>
+              )}
+            </article>
+          ))}
+        </>
+      )}
+    </details>
   )
 }

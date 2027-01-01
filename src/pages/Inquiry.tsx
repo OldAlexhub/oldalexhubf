@@ -1,22 +1,23 @@
 import { useState } from 'react'
-import { Link, useSearchParams,useLocation } from 'react-router-dom'
+import { Link, useSearchParams, useLocation } from 'react-router-dom'
 import { ArrowRight, CheckCircle2 } from 'lucide-react'
-import { inquiry } from '../shared/forms'
+import { inquiry, ethics } from '../shared/forms'
 import { industries } from '../lib/content'
 import { api } from '../lib/api'
 
 export default function Inquiry() {
-  const estimate=useLocation().state
+  const estimate = useLocation().state
   const [params] = useSearchParams()
   const topic = params.get('problem')?.trim().slice(0, 120)
   const [busy, set] = useState(false)
-  const [sent, finish] = useState(false)
+  const [sent, finish] = useState('')
   const [error, show] = useState('')
   if (sent)
     return (
       <section className="wrap centered">
         <CheckCircle2 className="mx-auto" size={42} />
         <h1>Thanks for reaching out.</h1>
+        <p>Reference {sent}</p>
         <p>
           We’ve received your message. We’ll follow up by email to arrange your free consultation.
         </p>
@@ -46,6 +47,10 @@ export default function Inquiry() {
             e.preventDefault()
             if (busy) return
             const raw = Object.fromEntries(new FormData(e.currentTarget))
+            if (raw.eligibility !== 'None of the above') {
+              show('Thank you for considering us. We cannot accept projects in these categories.')
+              return
+            }
             const parsed = inquiry.safeParse({ ...raw, consent: raw.consent === 'on' })
             if (!parsed.success) {
               show('Please check your ' + parsed.error.issues[0].path.join(' ') + '.')
@@ -54,8 +59,13 @@ export default function Inquiry() {
             set(true)
             show('')
             try {
-              await api('intake/inquiry', {...parsed.data,...(estimate?.pricing&&raw.sharePricing==='on'?{pricing:estimate.pricing,sharePricing:true}:{})})
-              finish(true)
+              const response = await api('intake/inquiry', {
+                ...parsed.data,
+                ...(estimate?.pricing && raw.sharePricing === 'on'
+                  ? { pricing: estimate.pricing, sharePricing: true }
+                  : {}),
+              })
+              finish(response.reference)
               window.scrollTo(0, 0)
             } catch (err) {
               show((err as Error).message)
@@ -64,6 +74,22 @@ export default function Inquiry() {
             }
           }}
         >
+          <label>
+            Does this project support any of these activities?
+            <select
+              required
+              name="eligibility"
+              defaultValue={estimate?.pricing?.design?.eligibility || ''}
+            >
+              <option value="">Select one</option>
+              {ethics.map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          </label>
+          <Link to="/ethics" className="link">
+            Business ethics
+          </Link>
           <label>
             What’s slowing you down?
             <textarea
@@ -106,7 +132,13 @@ export default function Inquiry() {
             </label>
           </div>
           <input name="fax" hidden tabIndex={-1} autoComplete="off" />
-          {estimate?.pricing&&<label className="my-4"><input type="checkbox" name="sharePricing"/>Include estimate {estimate.reference}, company measures, project selections and expenses in my inquiry.</label>}
+          {estimate?.pricing && (
+            <label className="my-4">
+              <input type="checkbox" name="sharePricing" />
+              Include estimate {estimate.reference}, company measures, project selections and
+              expenses in my inquiry.
+            </label>
+          )}
           <small>Leave out passwords and confidential records.</small>
           <label className="my-4 font-normal">
             <input type="checkbox" name="consent" required />I agree to be contacted about my

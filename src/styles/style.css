@@ -641,3 +641,23 @@ small {
     transition: none !important;
   }
 }
+@media (max-width: 640px) {
+  .ownershipChoice thead {
+    display: none;
+  }
+  .ownershipChoice tr,
+  .ownershipChoice td:first-child {
+    display: block;
+  }
+  .ownershipChoice td:first-child {
+    font-weight: 600;
+  }
+  .ownershipChoice td[data-label] {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .ownershipChoice td[data-label]::before {
+    content: attr(data-label);
+  }
+}

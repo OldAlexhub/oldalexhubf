@@ -2,7 +2,8 @@ import { Guide, Reading } from '../components/Guide'
 import { Link } from 'react-router-dom'
 import type { Content } from '../lib/publishing'
 import { Challenges } from '../components/Showcase'
-import { lazy, Suspense } from 'react'
+import { api } from '../lib/api'
+import { lazy, Suspense, useState, useEffect } from 'react'
 import { Problems, Ownership, Process } from '../components/sections'
 import { ArrowRight } from 'lucide-react'
 const Flow = lazy(() => import('../components/flow').then(({ Flow }) => ({ default: Flow })))
@@ -62,6 +63,7 @@ export default function ContentPage({
             View featured work <ArrowRight />
           </Link>
         )}
+        {key === 'commitments' && <Commitments />}
         {key === 'ownership' && <Ownership />}
         {key === 'process' && (
           <>
@@ -105,7 +107,11 @@ export default function ContentPage({
             <p>{article.summary}</p>
           </Link>
         ))}
-        {key.startsWith('solutions')&& <Link className="link mt-6" to="/pricing">Estimate your investment <ArrowRight/></Link>}
+        {key.startsWith('solutions') && (
+          <Link className="link mt-6" to="/pricing">
+            Estimate your investment <ArrowRight />
+          </Link>
+        )}
         <Reading key={key} path={key} body={body} />
         <div className="flex gap-4 flex-wrap mt-12">
           <Link
@@ -136,6 +142,44 @@ export default function ContentPage({
           </Link>
         </div>
       </section>
+    </>
+  )
+}
+function Commitments() {
+  const [info, set] = useState<any>()
+  useEffect(() => {
+    api('public/benchmarks')
+      .then(set)
+      .catch(() => {})
+  }, [])
+  return (
+    <>
+      {info?.sla && (
+        <div>
+          <h3>Human response and mitigation targets</h3>
+          <p>
+            Service hours {info.sla.open}:00 to {info.sla.close}:00 · {info.sla.zone}. Business
+            minutes exclude weekends and service holidays.
+          </p>
+          {['Critical outage', 'Major disruption', 'Workaround available', 'Minor issue'].map(
+            (n, i) => (
+              <p key={n}>
+                P{i + 1} · {n} · {info.sla.response[i]} / {info.sla.resolution[i]}{' '}
+                {i > 1 ? 'business ' : ''}minutes
+              </p>
+            ),
+          )}
+        </div>
+      )}
+      {info?.targets && (
+        <p>
+          Managed hosting targets {info.targets.availability}% monthly availability. Monitoring
+          interval {info.targets.monitorMinutes} minutes. Daily backups retained{' '}
+          {info.targets.backupDays} days. Monthly recovery tests and performance reviews, security
+          updates, SSL management, infrastructure alerts, planned maintenance notices and major
+          incident reports are covered as agreed.
+        </p>
+      )}
     </>
   )
 }

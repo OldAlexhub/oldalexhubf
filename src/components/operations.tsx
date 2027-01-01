@@ -1,3 +1,4 @@
+import { RecordTools } from './Commercial'
 import { useState } from 'react'
 import { modules, visible } from '../shared/operations'
 import { useResource, type Row, Values, data } from './workspace'
@@ -218,6 +219,7 @@ export function Operations({ type, o, act, admin }: OfficeProps & { type: string
                 : ''}
           </summary>
           <p>{r.description}</p>
+          {admin && <RecordTools r={r} type={type} act={act} />}
           <Values
             data={{
               ...Object.fromEntries(
@@ -245,19 +247,21 @@ export function Operations({ type, o, act, admin }: OfficeProps & { type: string
               internal: r.internal,
             }}
           />
-          <button
-            className="link"
-            onClick={() => {
-              if (org !== r.org) {
-                go(type, { org: r.org, item: r._id })
-                return
-              }
-              edit(r)
-              window.scrollTo(0, 0)
-            }}
-          >
-            {org ? 'Edit ' + name : 'Open ' + name}
-          </button>
+          {!r.key && !['Invoices', 'Payments'].includes(type) && (
+            <button
+              className="link"
+              onClick={() => {
+                if (org !== r.org) {
+                  go(type, { org: r.org, item: r._id })
+                  return
+                }
+                edit(r)
+                window.scrollTo(0, 0)
+              }}
+            >
+              {org ? 'Edit ' + name : 'Open ' + name}
+            </button>
+          )}
           {type === 'Projects' && (
             <button
               className="link"
@@ -266,7 +270,7 @@ export function Operations({ type, o, act, admin }: OfficeProps & { type: string
               Create invoice
             </button>
           )}
-          {type === 'Invoices' && r.balance > 0 && (
+          {type === 'Invoices' && !r.key && r.balance > 0 && (
             <button
               className="link"
               onClick={() => go('Payments', { org: r.org, related: r._id, add: '1' })}
@@ -274,7 +278,7 @@ export function Operations({ type, o, act, admin }: OfficeProps & { type: string
               Record payment
             </button>
           )}
-          {admin && (
+          {admin && !r.key && !['Invoices', 'Payments'].includes(type) && (
             <button
               onClick={() => {
                 if (confirm('Archive this record?'))

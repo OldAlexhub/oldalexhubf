@@ -16,3 +16,9 @@ The public routes include /, /solutions, /process, /work, /about, /pricing and /
 Use npm run build to create dist, then npm run preview to test the production assets. Serve dist with a fallback to index.html for browser routes and forward /api to Express.
 
 Run npm test, npm run lint and npm run typecheck for local checks. With both apps running, use npx playwright install chromium --only-shell followed by npm run e2e for browser checks.
+
+## Pricing
+
+Open [the local pricing page](http://localhost:3000/pricing) with Vite and the API running. The backend supplies all prices and generates the anonymous estimate PDF. Local preview marks proposed rates while commercial review is pending. Review and approve terms under Administration → Pricing policies as described in the server pricing guide. For the proposed feature pricing, select Small, Web application and Customer portal. Shared components count once. The adjusted development price is $1,440 before any agreement discount or credit. No contact details are required.
+
+Client navigation uses My Project, Messages, Invoices and Documents. Only the publishable Stripe key goes in the Vite environment. Follow the backend docs/STRIPE_SETUP.md for sandbox configuration.

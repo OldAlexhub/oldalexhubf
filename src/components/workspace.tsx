@@ -16,7 +16,7 @@ export function Values({ data }: { data: Row }) {
           <dt>{k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (s) => s.toUpperCase())}</dt>
           <dd>
             {v == null || v === '' ? (
-              '—'
+              'Not provided'
             ) : Array.isArray(v) && v.every((x) => typeof x !== 'object') ? (
               v.join(' · ')
             ) : typeof v === 'object' ? (

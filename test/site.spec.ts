@@ -3,18 +3,18 @@ for (const width of [1440, 390, 768, 1024, 1200]) {
   test('responsive navigation and discovery carry-over ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 })
     await page.goto('/')
-    await expect(page.getByText('technology you own.')).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'Technology Built Around Your Business.' }),
+    ).toBeVisible()
     if (width <= 1120) {
       await page.getByRole('button', { name: 'Toggle navigation' }).click()
       await expect(page.getByRole('link', { name: 'Our Work' }).first()).toBeVisible()
       await page.getByRole('button', { name: 'Toggle navigation' }).click()
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-    await page.getByText('All solutions').click()
-    await page.getByText('Discuss this problem').first().click()
-    await expect(page.getByLabel('What’s slowing you down?')).toHaveValue(
-      /Reduce operational costs/,
-    )
+    await page.getByRole('button', { name: 'Assign driver' }).click()
+    await expect(page.getByText('1 assigned')).toBeVisible()
+    await page.getByRole('link', { name: 'Let’s Talk' }).last().click()
     await expect(page.getByLabel('Business email')).toBeVisible()
     await expect(page.getByText('Request a free consultation')).toBeVisible()
     await page.goto('/process')
@@ -36,7 +36,7 @@ for (const width of [1440, 390, 768, 1024, 1200]) {
 }
 test('anonymous comparison and PDF', async ({ page }) => {
   await page.goto('/calculator')
-  await expect(page.getByText('$102,060.00').first()).toBeVisible()
+  await expect(page.getByText('$62,560.00').first()).toBeVisible()
   const download = page.waitForEvent('download')
   await page.getByText('Download PDF report').click()
   expect((await download).suggestedFilename()).toContain('.pdf')
@@ -55,8 +55,9 @@ test('explore a pilot, its related service and payment milestones', async ({ pag
   await page.locator('main').getByRole('link', { name: 'Mathematical Optimization' }).click()
   await expect(page).toHaveURL(/solutions\/optimization$/)
   await page.goto('/pricing')
-  await page.getByRole('slider').fill('20000')
-  await expect(page.getByText('$5,500', { exact: true })).toBeVisible()
+  await page.locator('select').first().selectOption('None of the above')
+  await page.getByRole('button', { name: 'Web application', exact: true }).click()
+  await expect(page.locator('#project')).toContainText('$1,000')
   await page.getByText('How does company size affect my price?').click()
   await expect(page.getByText(/We look at employees/)).toBeVisible()
   await page.goto('/process')
@@ -79,44 +80,62 @@ test('sample data is interactive on mobile', async ({ page }) => {
   await expect(page.locator('tbody tr')).toHaveCount(2)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
 })
-for(const width of [390,1366]){
-test('anonymous dynamic pricing, keyboard and totals '+width,async({page})=>{
- await page.setViewportSize({width,height:870})
- await page.goto('/pricing')
- const ready=async()=>{await expect(page.locator('.priceSummary')).not.toContainText('Updating');await expect(page.locator('.pricePage [role=alert]')).toHaveCount(0)}
- await expect(page.getByText('Small · Basic')).toHaveCount(1)
- const select=page.locator('.tierSelect button')
- for(let n=0;n<6;n++){
- await select.nth(n).focus()
- await page.keyboard.press('Enter')
- await expect(page.locator('.sizeNote')).toContainText(['Micro','Small','Growing','Medium','Large','Enterprise'][n])
- await expect(page.locator('.priceSummary')).toContainText(['$125/mo','$149/mo','$249/mo','$499/mo','$799/mo','$1,499/mo'][n])
- }
- await page.getByText('Use my numbers').click()
- await page.getByLabel('Employees',{exact:true}).fill('51')
- await page.getByLabel('Expected software users').fill('6')
- await expect(page.locator('.priceSummary')).toContainText('$9,000')
- await page.getByText('Explore by size').click()
- await select.nth(1).click()
- await page.getByLabel('Development investment ($)').fill('20000')
- await expect(page.locator('#project table')).toContainText('$5,500')
- await expect(page.locator('#investment')).toContainText('$55,880')
- await page.locator('.models button').nth(2).click()
- await expect(page.locator('.priceSummary')).toContainText('$37,940')
- await page.getByRole('button',{name:'Annual',exact:true}).click()
- await expect(page.locator('.models')).toContainText('$3,588')
- await page.locator('.models button').first().click()
- await expect(page.locator('.priceSummary')).toContainText('$0/mo')
- await page.getByLabel('Current software per month ($)').fill('10')
- await expect(page.getByText(/Break-even is not reached/)).toBeVisible()
- await page.getByText('Compare services and responsibilities').click()
- await page.getByText('What Else Could Cost Extra?').click()
- await ready()
- expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width)
- if(width===390)await page.locator('.summaryToggle').click()
- const [file]=await Promise.all([page.waitForEvent('download'),page.getByText('Download estimate').click()])
- expect(file.suggestedFilename()).toMatch(/^OAH-.*pdf$/)
- await page.getByText('Request a free consultation').click()
- await expect(page.getByLabel(/Include estimate/)).not.toBeChecked()
-})
+for (const width of [390, 1366]) {
+  test('anonymous dynamic pricing, keyboard and totals ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 870 })
+    await page.goto('/pricing')
+    const ready = async () => {
+      await expect(page.locator('.priceSummary')).not.toContainText('Updating')
+      await expect(page.locator('.pricePage [role=alert]')).toHaveCount(0)
+    }
+    const sizes = page.getByText('Compare all six company sizes')
+    await sizes.click()
+    const rates = page.locator('.priceTable tbody tr').first().locator('td').nth(1)
+    await expect(rates).toContainText('$1,200 monthly')
+    await expect(rates).toContainText('$14,400 annually')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    await sizes.click()
+    await page.locator('select').first().selectOption('None of the above')
+    await page.getByRole('button', { name: 'Web application', exact: true }).click()
+    await page.getByRole('button', { name: 'Customer portal', exact: true }).click()
+    const select = page.locator('.tierSelect button')
+    for (let n = 0; n < 6; n++) {
+      await select.nth(n).focus()
+      await page.keyboard.press('Enter')
+      await expect(page.locator('.sizeNote')).toContainText(
+        ['Micro', 'Small', 'Growing', 'Medium', 'Large', 'Enterprise'][n],
+      )
+      await expect(page.locator('.priceSummary')).toContainText(
+        ['$1,080', '$1,440', '$1,800', '$2,250', '$2,880', '$3,600'][n],
+      )
+    }
+    await page.getByText('Use my numbers').click()
+    await page.getByLabel('Employees', { exact: true }).fill('51')
+    await page.getByLabel('Expected software users').fill('6')
+    await expect(page.locator('.priceSummary')).toContainText('$1,620')
+    await page.getByText('Explore by size').click()
+    await select.nth(1).click()
+    await page.getByLabel(/Compare qualifying/).check()
+    await page.locator('.models button').nth(2).click()
+    await expect(page.locator('.priceSummary')).toContainText('$1,152')
+    await expect(page.locator('.priceSummary')).toContainText('$26,152')
+    await page.getByRole('button', { name: 'Annual', exact: true }).click()
+    await expect(page.locator('.models')).toContainText('$30,000')
+    await page.locator('.models button').first().click()
+    await expect(page.locator('.priceSummary')).toContainText('$0/mo')
+    await page.getByLabel('Current software per month ($)').fill('10')
+    await expect(page.getByText(/Break-even is not reached/)).toBeVisible()
+    await page.getByText('Compare services and responsibilities').click()
+    await page.getByText('What Else Could Cost Extra?').click()
+    await ready()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    if (width === 390) await page.locator('.summaryToggle').click()
+    const [file] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByText('Download estimate').click(),
+    ])
+    expect(file.suggestedFilename()).toMatch(/^OAH-.*pdf$/)
+    await page.getByText('Request a free consultation').click()
+    await expect(page.getByLabel(/Include estimate/)).not.toBeChecked()
+  })
 }

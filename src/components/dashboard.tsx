@@ -194,6 +194,27 @@ export function Dashboard({ o, admin }: OfficeProps) {
             ...(admin ? [{ key: 'Proposals outstanding', view: 'Proposals', icon: FileText }] : []),
             { key: 'Collected revenue ($)', view: 'Payments', icon: HandCoins },
             { key: 'Active projects', view: 'Projects', icon: BriefcaseBusiness },
+            ...[
+              'New inquiries',
+              'Awaiting response',
+              'Critical incidents',
+              'Upcoming meetings',
+              'Monthly recurring revenue ($)',
+              'Estimated gross profit ($)',
+              'Unallocated engineering hours',
+            ].map((key, i) => ({
+              key,
+              view: [
+                'Leads',
+                'Inbox',
+                'Inbox',
+                'Projects',
+                'Maintenance Agreements',
+                'Analytics',
+                'Time Entries',
+              ][i],
+              icon: BriefcaseBusiness,
+            })),
             { key: 'Outstanding invoices ($)', view: 'Invoices', icon: Wallet },
           ].map(({ key, view, icon: Icon }) => (
             <button

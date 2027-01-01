@@ -1,12 +1,11 @@
+import { Commercial, commercialTabs } from './Commercial'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import {
   LayoutDashboard,
-  ChartNoAxesCombined,
   Users,
   BriefcaseBusiness,
   Wallet,
-  Globe,
   Settings,
   ChevronDown,
   Menu,
@@ -24,7 +23,7 @@ import { Operations } from './operations'
 import { modules } from '../shared/operations'
 import { roles } from '../shared/forms'
 import { api } from '../lib/api'
-import { useResource, type Row, type Action, data } from './workspace'
+import { Values, useResource, type Row, type Action, data } from './workspace'
 import { useOffice, OrgPicker } from './office'
 import { Dashboard } from './dashboard'
 import { Leads, Directory } from './crm'
@@ -33,22 +32,29 @@ import './admin.css'
 function groups(admin: boolean) {
   return [
     {
-      label: 'Sales',
+      label: 'Customers',
       icon: Users,
       items: [
+        'Customer profile',
         'Leads',
         'Discovery',
+        'Organizations',
+        'Contacts',
         'Opportunities',
-        ...(admin ? ['Research', 'Pricing Intelligence', 'Proposals'] : []),
+        'Client Portal Management',
+        ...(admin
+          ? [
+              'Create client',
+              'Preview client portal',
+              'Research',
+              'Pricing Intelligence',
+              'Proposals',
+            ]
+          : []),
       ],
     },
     {
-      label: 'Clients',
-      icon: UserRound,
-      items: ['Organizations', 'Contacts', 'Client Portal Management', 'Support Tickets'],
-    },
-    {
-      label: 'Delivery',
+      label: 'Projects',
       icon: BriefcaseBusiness,
       items: [
         'Projects',
@@ -59,24 +65,38 @@ function groups(admin: boolean) {
         'Hosting Accounts',
       ],
     },
-    { label: 'Finance', icon: Wallet, items: ['Contracts', 'Invoices', 'Payments', 'Expenses'] },
-    ...(admin
-      ? [
-          {
-            label: 'Website',
-            icon: Globe,
-            items: ['Website Content', 'Case Studies', 'Insights', 'Settings'],
-          },
-          {
-            label: 'Administration',
-            icon: Settings,
-            items: ['Users', 'Roles & Permissions', 'Pricing policies', 'Audit Logs'],
-          },
-        ]
-      : []),
+    {
+      label: 'Finance',
+      icon: Wallet,
+      items: [
+        ...(admin ? ['Billing desk'] : []),
+        'Invoices',
+        'Payments',
+        'Expenses',
+        'Contracts',
+        'Analytics',
+      ],
+    },
+    { label: 'Messages', icon: UserRound, items: ['Inbox', 'Support Tickets'] },
+    {
+      label: 'Settings',
+      icon: Settings,
+      items: admin
+        ? [
+            'Commercial settings',
+            'Pricing policies',
+            'Website Content',
+            'Case Studies',
+            'Insights',
+            'Settings',
+            'Users',
+            'Roles & Permissions',
+            'Audit Logs',
+          ]
+        : ['Account'],
+    },
   ]
 }
-
 export function Admin({ user, act, controls }: { user: Row; act: Action; controls: ReactNode }) {
   const { tab, go, org } = useOffice()
   const { key } = useLocation()
@@ -94,7 +114,7 @@ export function Admin({ user, act, controls }: { user: Row; act: Action; control
     set('')
     setRole('client')
   }, [key])
-  const pages = ['Dashboard', 'Analytics', ...sections.flatMap((g) => g.items)]
+  const pages = ['Dashboard', ...sections.flatMap((g) => g.items)]
   const matches = (v: string) => v.toLowerCase().includes(query.toLowerCase().trim())
   const found = pages.filter(matches)
   const clients = o?.organizations.filter((r: Row) => matches(r.name)).slice(0, 5) || []
@@ -132,16 +152,10 @@ export function Admin({ user, act, controls }: { user: Row; act: Action; control
             <LayoutDashboard />
             Dashboard
           </button>
-          <button aria-pressed={tab === 'Analytics'} onClick={() => go('Analytics')}>
-            <ChartNoAxesCombined />
-            Analytics
-          </button>
+
           <div className="railDivider" />
           {sections.map(({ label, icon: Icon, items }) => (
-            <details
-              key={label}
-              open={items.includes(tab) || label === 'Sales' || label === 'Clients'}
-            >
+            <details key={label} open={items.includes(tab) || (label === 'Customers' && !parent)}>
               <summary>
                 <Icon />
                 {label}
@@ -228,6 +242,23 @@ export function Admin({ user, act, controls }: { user: Row; act: Action; control
                 <button onClick={() => go('Dashboard')}>Return to dashboard</button>
               ) : (
                 <>
+                  {commercialTabs.includes(tab) && <Commercial {...props} />}
+                  {tab === 'Account' && (
+                    <Values data={{ name: user.name, email: user.email, role: user.role }} />
+                  )}
+                  {tab === 'Dashboard' && admin && (
+                    <div className="toolbar">
+                      <button className="link" onClick={() => go('Create client')}>
+                        Create client
+                      </button>
+                      <button className="link" onClick={() => go('Billing desk')}>
+                        Prepare itemized invoice
+                      </button>
+                      <button className="link" onClick={() => go('Inbox')}>
+                        Review messages
+                      </button>
+                    </div>
+                  )}
                   {['Dashboard', 'Analytics'].includes(tab) && <Dashboard {...props} />}
                   {['Leads', 'Discovery'].includes(tab) && <Leads {...props} />}
                   {['Organizations', 'Contacts'].includes(tab) && <Directory {...props} />}

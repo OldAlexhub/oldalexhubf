@@ -1,12 +1,38 @@
 import { pilots } from './pilots.ts'
 import { industries, services, slug } from './content.ts'
 export const pages: Record<string, string[]> = {
+  ethics: [
+    'Business Ethics',
+    'Working with Old Alex Hub',
+    'We consider how a proposed system will be used before accepting an engagement.',
+    'Eligibility',
+    'We decline work supporting alcohol production, distribution, promotion or sales, gambling, casinos, wagering, adult entertainment, pornography or sexually explicit products and services.',
+    'Mixed or uncertain activities',
+    'Describe the proposed use to info@oldalexhub.com. Our team will review it before accepting work. We apply these standards to the activity, regardless of the location or identity of the applicant.',
+  ],
+  commitments: [
+    'Service Commitments',
+    'A clear start and a defined release.',
+    'Your signed scope and service agreement specify delivery, support coverage and responsibilities.',
+    'When delivery starts',
+    'The clock starts once scope and architecture are approved, payment and required access are received and capacity is confirmed. Customer delays, third-party dependencies and app store approvals are documented separately.',
+    'What refinement covers',
+    'During the agreed refinement period we adjust existing workflows, interfaces, performance, reports, documentation, training and usability. We price new functionality separately. Covered warranty defects incur no maintenance charge.',
+    'Communication and incidents',
+    'Agree on a weekly meeting, a written update, a monthly review and domestic coverage hours before starting. A ticket acknowledgment confirms receipt. Your agreement distinguishes a human response from a workaround, restoration and permanent resolution.',
+  ],
   about: [
     'About Old Alex Hub · Orlando, Florida',
     'We believe in democratizing technology.',
     'Our mission is to reduce the power of technology monopolies by helping small and midsize companies own the software they rely on. We combine operations consulting and software engineering so businesses can decide how their systems evolve and who supports them.',
+    'Technology leadership',
+    'Mohamed Gad, MSDS, founded Old Alex Hub in Orlando. His work in transportation operations and management brings a practical perspective to software engineering, data science, business intelligence, mathematical optimization and process improvement.',
     'Operational experience',
     'Our work spans transportation, logistics, and workforce management. For Trans Voyage Taxi, we built tools that help passengers book rides, dispatchers assign trips, and drivers record fares.',
+    'Working together',
+    'Speak directly with technology leadership in the United States. Agree on domestic coverage hours, weekly meetings, written updates, monthly reviews and a maintenance plan that fits your operation.',
+    'Choosing a delivery model',
+    'An internal team gives you day-to-day control and requires recruiting and supervision. Subscriptions can be a good fit for standard processes. An outside development team offers project capacity under negotiated terms. Old Alex Hub combines operational analysis, development, client ownership and optional support. Compare the same scope and responsibilities before deciding.',
     'How we measure success',
     'We agree on a measure that matters to your business, such as time spent reconciling invoices or orders delivered on time. We compare the results of a pilot with your current process before recommending a wider rollout.',
     'What ownership means',

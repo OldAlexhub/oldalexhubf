@@ -126,7 +126,14 @@ export const intake = z
 export const revenueLower = [0, 1e6, 5e6, 20e6, 100e6, 500e6]
 export const roles = ['admin', 'staff', 'client'] as const
 
+export const ethics = [
+  'Alcohol-related business or services',
+  'Gambling or wagering',
+  'Adult entertainment',
+  'None of the above',
+] as const
 export const inquiry = z.object({
+  eligibility: z.literal('None of the above'),
   name: z.string().trim().min(1).max(100),
   company: z.string().trim().min(1).max(160),
   email: z.email().max(254).toLowerCase(),

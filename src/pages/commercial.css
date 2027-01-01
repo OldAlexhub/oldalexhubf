@@ -1,0 +1,282 @@
+.rev {
+  background: #fff;
+}
+.rev .split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6%;
+  align-items: center;
+  padding-block: clamp(50px, 6vw, 100px);
+}
+.revHero {
+  background: radial-gradient(ellipse at 84% 46%, #e1eef5, transparent 57%), #fffdf9;
+}
+#main .rev h1 {
+  font-size: clamp(50px, 5.7vw, 88px);
+  margin: 20px 0;
+  line-height: 1.025;
+}
+.rev h1 em {
+  color: #275584;
+}
+.rev .split p {
+  max-width: 48ch;
+  line-height: 1.7;
+}
+.rev h2 {
+  margin: 14px 0;
+}
+.fleetPreview {
+  position: relative;
+  margin: 10px auto 0;
+  width: min(100%, 580px);
+  isolation: isolate;
+  font-size: 14px;
+}
+.console {
+  margin: 28px 10% 0 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: white;
+  box-shadow:
+    0 24px 70px #0c2e5321,
+    0 3px 6px #17375916;
+  border: 5px solid #fff;
+}
+.topline,
+.officeView,
+.simActions,
+.simActions button,
+.rev summary,
+.promiseBand strong {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.topline {
+  justify-content: space-between;
+  background: #122f53;
+  color: white;
+  padding: 17px;
+  font-weight: 650;
+}
+.fleetPreview small {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.route svg {
+  width: 100%;
+  height: clamp(168px, 16vw, 230px);
+}
+.tripline,
+.handset {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.tripline {
+  padding: 20px;
+}
+.tripline b {
+  font-size: clamp(15px, 1.4vw, 21px);
+}
+.tripline span {
+  color: #067865;
+}
+.handset {
+  position: absolute;
+  right: 0;
+  bottom: 67px;
+  width: 32%;
+  max-width: 160px;
+  min-width: 116px;
+  border-radius: 24px;
+  padding: 22px 12px;
+  border: 5px solid #06182e;
+  background: linear-gradient(150deg, #1f4b72, #0a2442);
+  color: white;
+  box-shadow: 0 16px 27px #16243533;
+  min-height: 195px;
+}
+.handset svg {
+  color: #ecc688;
+}
+.handset span {
+  font-size: 12px;
+  color: #acf1df;
+}
+.handset div {
+  border-top: 1px solid #ffffff44;
+  margin: 9px 0;
+}
+.officeView {
+  position: absolute;
+  top: 0;
+  right: 5%;
+  color: #3c516c;
+  background: white;
+  border-radius: 9px;
+  padding: 12px 17px;
+  box-shadow: 0 5px 16px #1732471f;
+  font-size: 13px;
+}
+.officeView b {
+  color: #096954;
+}
+.simActions {
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+.simActions button {
+  background: #fff;
+  color: #17375b;
+  padding: 11px 16px;
+  border-radius: 22px;
+  border: 1px solid #97adbe;
+  font-weight: 600;
+}
+.simActions button:hover {
+  background: #e3eef9;
+}
+.promiseBand {
+  padding-block: 44px;
+}
+.promiseBand .wrap > div {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 22px 0;
+}
+.promiseBand svg {
+  color: #f4c784;
+}
+.promiseBand small {
+  display: block;
+  color: #c0cfe2;
+  max-width: 100ch;
+  line-height: 1.65;
+}
+.promiseBand a {
+  text-decoration: underline;
+}
+.rev details {
+  border-bottom: 1px solid var(--line);
+}
+.rev summary {
+  padding: 19px 0;
+  list-style: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rev summary:after {
+  content: '+';
+  margin-left: auto;
+}
+.rev [open] > summary:after {
+  content: '−';
+}
+.rev details p {
+  padding-bottom: 16px;
+  font-size: 15px;
+}
+.how {
+  background: #f5f6f7;
+}
+.rev .solutionsBand {
+  background: white;
+}
+.endcap {
+  text-align: center;
+  padding: 80px 0;
+}
+.endcap .btn {
+  background: #ffdb98;
+  color: #0a2442;
+  margin: 25px auto 18px;
+}
+@media (max-width: 860px) {
+  .rev .split {
+    grid-template-columns: 100%;
+    gap: 26px;
+  }
+  .rev .fleetPreview {
+    max-width: 490px;
+  }
+  .rev .split {
+    padding-block: 46px;
+  }
+  #main .rev h1 {
+    font-size: clamp(42px, 9.4vw, 64px);
+  }
+  .promiseBand .wrap > div {
+    display: grid;
+  }
+  .simActions small {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .officeView {
+    right: 0;
+  }
+  .topline small {
+    visibility: hidden;
+  }
+  .tripline {
+    padding: 14px;
+  }
+  .handset {
+    width: 34%;
+    bottom: 77px;
+    padding: 18px 8px;
+  }
+  .simActions {
+    gap: 8px;
+  }
+  .tripline b {
+    max-width: 65%;
+  }
+}
+@media (max-width: 390px) {
+  .simActions small {
+    max-width: 100px;
+  }
+  .tripline {
+    font-size: 12px;
+    padding: 14px 9px;
+  }
+  .tripline b {
+    font-size: 13px;
+  }
+  .tripline small {
+    font-size: 9px;
+  }
+  .handset {
+    min-width: 102px;
+    font-size: 12px;
+  }
+  .handset small {
+    font-size: 9px;
+  }
+}
+.revHero,
+.rev .how {
+  padding: 0;
+}
+.fleetPreview .officeView {
+  top: -6px;
+  right: 5%;
+  white-space: nowrap;
+}
+.fleetPreview .topline small {
+  visibility: hidden;
+}
+.rev .promiseBand,
+.rev .endcap {
+  padding-block: clamp(42px, 4vw, 75px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fleetPreview * {
+    transition: none !important;
+  }
+}

@@ -3,10 +3,10 @@ import { Routes, Route, useLocation, Link, useSearchParams } from 'react-router-
 import { Frame } from './components/frame'
 import { pages } from './lib/pages'
 import { published, type Content } from './lib/publishing'
-import Home from './pages/Home'
+import Home, { Solutions } from './pages/Home'
 import ContentPage from './pages/ContentPage'
 
-const PricingPage=lazy(()=>import('./pages/PricingPage'))
+const PricingPage = lazy(() => import('./pages/PricingPage'))
 const Inquiry = lazy(() => import('./pages/Inquiry'))
 const Work = lazy(() => import('./pages/Work'))
 const Intake = lazy(() => import('./pages/Intake'))
@@ -26,7 +26,7 @@ const titles: Record<string, string> = {
   work: 'Our Work',
   about: 'About Old Alex Hub',
   calculator: 'Build vs buy calculator',
-  start: 'Tell Us Your Problem',
+  start: 'Let’s Talk',
   discovery: 'Detailed discovery',
   admin: 'Administration',
   portal: 'Client portal',
@@ -98,10 +98,11 @@ export default function App() {
         >
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/solutions" element={<Solutions />} />
             <Route path="/work" element={<Work />} />
             <Route path="/start" element={<Inquiry />} />
             <Route path="/discovery" element={<Start />} />
-            <Route path="/pricing" element={<PricingPage/>}/>
+            <Route path="/pricing" element={<PricingPage />} />
             <Route path="/calculator" element={<CalculatorPage />} />
             <Route path="/admin" element={<Workspace />} />
             <Route path="/portal" element={<Workspace portal />} />

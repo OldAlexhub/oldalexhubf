@@ -1,4 +1,4 @@
-import {OfferEditor} from './OfferEditor'
+import { OfferEditor } from './OfferEditor'
 import { useState, useEffect } from 'react'
 import { api } from '../lib/api'
 import { data, useResource, type Row, type Action, Values } from './workspace'
@@ -172,7 +172,9 @@ function Editor({ o, org, act }: { o: Row; org: string; act: Action }) {
           </details>
           {plans.map((v, i) => (
             <details key={v}>
-              <summary>{v} additional monthly delivery costs beyond included allowances ($)</summary>
+              <summary>
+                {v} additional monthly delivery costs beyond included allowances ($)
+              </summary>
               {numbers('recurring', o.monthly, i)}
             </details>
           ))}
@@ -503,7 +505,7 @@ function PolicyEditor({ o, act }: { o: Row; act: Action }) {
               const next = structuredClone(old)
               const target = group ? (sub === undefined ? next[group] : next[group][sub]) : next
               target[key] = value
-              next.offer.reviewed=false
+              next.offer.reviewed = false
               return next
             })
           }}
@@ -530,7 +532,8 @@ function PolicyEditor({ o, act }: { o: Row; act: Action }) {
         <h3>Pricing rules · version {source}</h3>
         <p>
           These are internal rates in USD. Saving a draft leaves active prices unchanged until
-          approval. Legacy versions open as a proposed public draft, including the $125 Micro client-hosted correction.
+          approval. Legacy policies open as a proposed feature-based version. Verify the research
+          table against the configured ceiling percentage.
         </p>
         <div className="fields">
           {field('', 'developmentMargin', 'Development margin (%)', undefined, true)}
@@ -591,11 +594,11 @@ function PolicyEditor({ o, act }: { o: Row; act: Action }) {
             {series(i ? 'managed' : 'hosted', o.tiers)}
             <h4>Service terms</h4>
             <div className="fields">
-              {field('plans','engineering',label('internalEngineeringCostPerHour'),i)}
+              {field('plans', 'engineering', label('internalEngineeringCostPerHour'), i)}
             </div>
           </details>
         ))}
-        <OfferEditor o={o} policy={policy} set={set}/>
+        <OfferEditor o={o} policy={policy} set={set} />
         <button className="btn primary">Save as draft</button>
       </form>
       <h3>Version history</h3>
@@ -618,7 +621,16 @@ function PolicyEditor({ o, act }: { o: Row; act: Action }) {
           >
             Restore into editor
           </button>
-          {v.issues.length>0&&<details><summary>Publication blocked · {v.issues.length} checks</summary><ul>{v.issues.map((issue:string,i:number)=><li key={i}>{issue}</li>)}</ul></details>}
+          {v.issues.length > 0 && (
+            <details>
+              <summary>Publication blocked · {v.issues.length} checks</summary>
+              <ul>
+                {v.issues.map((issue: string, i: number) => (
+                  <li key={i}>{issue}</li>
+                ))}
+              </ul>
+            </details>
+          )}
           {v.state === 'Draft' && !v.issues.length && (
             <form
               onSubmit={(e) => {

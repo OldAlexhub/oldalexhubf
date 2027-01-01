@@ -161,15 +161,15 @@ export function Industries({ detailed = false }: { detailed?: boolean }) {
   )
 }
 export function Ownership() {
-  const [choice,set]=useState(2)
+  const [choice, set] = useState(2)
   return (
     <>
       <div className="flex flex-wrap gap-3 mb-6">
-        {['Complete Independence','Client hosted', 'Fully managed'].map((n, i) => (
+        {['Complete Independence', 'Client hosted', 'Fully managed'].map((n, i) => (
           <button
             key={n}
-            className={'btn ' + (choice===i ? 'primary' : 'outlineBtn')}
-            aria-pressed={choice===i}
+            className={'btn ' + (choice === i ? 'primary' : 'outlineBtn')}
+            aria-pressed={choice === i}
             onClick={() => set(i)}
           >
             {n}
@@ -177,13 +177,20 @@ export function Ownership() {
         ))}
       </div>
       <h3>
-        {['You own it. You manage it.','You own it. You host it. We maintain it.','You own it. We host it. We maintain it.'][choice]}
+        {
+          [
+            'You own it. You manage it.',
+            'You own it. You host it. We maintain it.',
+            'You own it. We host it. We maintain it.',
+          ][choice]
+        }
       </h3>
       <table className="ownershipChoice">
         <thead>
           <tr>
             <th>Responsibility</th>
-            <th>Independent</th><th>Client hosted</th>
+            <th>Independent</th>
+            <th>Client hosted</th>
             <th>Fully managed</th>
           </tr>
         </thead>
@@ -192,17 +199,24 @@ export function Ownership() {
             ['Application and data', 'You', 'You'],
             ['Hosting, database and server management', 'You', 'OAH'],
             ['Monitoring, backups and recovery', 'You', 'OAH'],
-            ['Scaling, security updates and deployment', 'You', 'OAH'],
+            ['Infrastructure scaling, security and deployment', 'You', 'OAH'],
             [
-              'Application maintenance, dependency updates and technical support',
+              'Application maintenance, security updates and technical support',
               'Within limits',
-              'Included',
+              'Within limits',
             ],
           ].map(([n, a, b]) => (
             <tr key={n}>
               <td>{n}</td>
-              <td className={choice===0?'selected':''}>You</td><td className={choice===1 ? 'selected' : ''}>{a}</td>
-              <td className={choice===2 ? 'selected' : ''}>{b}</td>
+              <td data-label="Independent" className={choice === 0 ? 'selected' : ''}>
+                You
+              </td>
+              <td data-label="Client hosted" className={choice === 1 ? 'selected' : ''}>
+                {a}
+              </td>
+              <td data-label="Fully managed" className={choice === 2 ? 'selected' : ''}>
+                {b}
+              </td>
             </tr>
           ))}
         </tbody>

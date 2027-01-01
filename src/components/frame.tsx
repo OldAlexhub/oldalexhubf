@@ -16,10 +16,11 @@ export function Brand({ full = false }: { full?: boolean }) {
   )
 }
 const links = [
+  ['', 'Home'],
   ['solutions', 'Solutions'],
-  ['process', 'How We Work'],
+
   ['work', 'Our Work'],
-  ['pricing','Pricing'],
+  ['pricing', 'Pricing'],
   ['about', 'About Us'],
 ]
 export function Frame({
@@ -58,7 +59,7 @@ export function Frame({
               <Brand />
               <nav className={open ? 'open' : ''} aria-label="Main">
                 <Link className="mobile" to="/start">
-                  Tell Us Your Problem
+                  Let’s Talk
                 </Link>
                 {links.map(([url, label]) => (
                   <Link
@@ -79,8 +80,8 @@ export function Frame({
                   Client Portal
                 </Link>
                 <Button asChild>
-                  <Link to="/start">
-                    Tell Us Your Problem <ArrowUpRight size={17} />
+                  <Link to="/pricing">
+                    Get Your Estimate <ArrowUpRight size={17} />
                   </Link>
                 </Button>
                 <button
@@ -106,16 +107,14 @@ export function Frame({
               </div>
               <div className="flex flex-wrap gap-5 text-sm">
                 {[
-                  ...links,
-                  ['ownership', 'Ownership'],
-                  ['industries', 'Industries'],
-                  ['insights', 'Insights'],
-                  ['calculator', 'Build vs. Buy'],
-                  ['case-studies', 'Case studies'],
                   ['contact', 'Contact'],
+                  ['portal', 'Client Portal'],
+                  ['commitments', 'Service Commitments'],
+                  ['ownership', 'Ownership'],
+                  ['ethics', 'Business Ethics'],
                   ['privacy', 'Privacy'],
                   ['terms', 'Terms'],
-                  ['portal', 'Client Portal'],
+                  ['calculator', 'Financial Comparison'],
                 ].map(([k, v]) => (
                   <Link key={k} to={'/' + k}>
                     {settings[k] || v}

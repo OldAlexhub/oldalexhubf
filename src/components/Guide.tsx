@@ -1,4 +1,3 @@
-
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowUpRight, GitBranch, CircleCheck, ScanLine, ChartNoAxesCombined } from 'lucide-react'
 import { industries, services, slug } from '../lib/content'
@@ -82,43 +81,40 @@ export function Guide({
           <p>{description}</p>
           {hasVisual && (
             <Link className="link mt-6" to="/start">
-              Tell Us Your Problem{' '}
-              <ArrowUpRight />
+              Let’s Talk <ArrowUpRight />
             </Link>
           )}
         </div>
-        {(
-          note && (
-            <div className="brief">
-              <small>
-                {industry ? <ChartNoAxesCombined /> : service ? <ScanLine /> : <GitBranch />}
-                {service ? 'Example · ' : ''}
-                {note[0]}
-              </small>
-              <h2>{note[1]}</h2>
-              <p>{note[2]}</p>
-              {path === 'industries' && (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault()
-                    navigate('/industries/' + new FormData(e.currentTarget).get('sector'))
-                  }}
-                >
-                  <select name="sector" required aria-label="Industry" defaultValue="">
-                    <option value="" disabled>
-                      Choose an industry
+        {note && (
+          <div className="brief">
+            <small>
+              {industry ? <ChartNoAxesCombined /> : service ? <ScanLine /> : <GitBranch />}
+              {service ? 'Example · ' : ''}
+              {note[0]}
+            </small>
+            <h2>{note[1]}</h2>
+            <p>{note[2]}</p>
+            {path === 'industries' && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  navigate('/industries/' + new FormData(e.currentTarget).get('sector'))
+                }}
+              >
+                <select name="sector" required aria-label="Industry" defaultValue="">
+                  <option value="" disabled>
+                    Choose an industry
+                  </option>
+                  {industries.map(([name]) => (
+                    <option value={slug(name)} key={name}>
+                      {name}
                     </option>
-                    {industries.map(([name]) => (
-                      <option value={slug(name)} key={name}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                  <button className="btn primary">View</button>
-                </form>
-              )}
-            </div>
-          )
+                  ))}
+                </select>
+                <button className="btn primary">View</button>
+              </form>
+            )}
+          </div>
         )}
       </section>
     </div>

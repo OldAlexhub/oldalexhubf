@@ -220,8 +220,6 @@ const media = [
   ['The Missing Because · Facebook', 'https://www.facebook.com/themissingbecause/'],
 ]
 export default function Work() {
-  const [active, set] = useState(0)
-  const { view: View, desc, question } = demos[active]
   return (
     <div className="workPage">
       <div className="wrap workTitle">
@@ -253,37 +251,7 @@ export default function Work() {
           </div>
         ))}
       </div>
-      <div className="solutionsBand">
-        <section className="wrap" id="demos">
-          <span className="eyebrow">Interactive demonstrations</span>
-          <h2>Try a business problem</h2>
-          <div className="demoGrid">
-            <div>
-              <div className="demoPick">
-                {demos.map(({ title, icon: Icon }, i) => (
-                  <button key={title} aria-pressed={active === i} onClick={() => set(i)}>
-                    <Icon size={21} />
-                    {title}
-                    <ArrowRight size={17} />
-                  </button>
-                ))}
-              </div>
-              <h3>{question}</h3>
-              <p>{desc}</p>
-              <Link
-                className="link"
-                to={'/start?problem=' + encodeURIComponent(demos[active].title)}
-              >
-                Discuss a similar problem <ArrowRight />
-              </Link>
-            </div>
-            <div className="demoSheet">
-              <small>Illustrative project · Synthetic data</small>
-              <View />
-            </div>
-          </div>
-        </section>
-      </div>
+      <Demos />
       <section className="wrap split portfolio">
         <div>
           <span className="eyebrow">Mobile apps</span>
@@ -320,6 +288,40 @@ export default function Work() {
         </div>
       </section>
       <Connect />
+    </div>
+  )
+}
+export function Demos() {
+  const [active, set] = useState(0)
+  const { view: View, desc, question } = demos[active]
+  return (
+    <div className="solutionsBand">
+      <section className="wrap" id="demos">
+        <span className="eyebrow">Interactive demonstrations</span>
+        <h2>Experience our work</h2>
+        <div className="demoGrid">
+          <div>
+            <div className="demoPick">
+              {demos.map(({ title, icon: Icon }, i) => (
+                <button key={title} aria-pressed={active === i} onClick={() => set(i)}>
+                  <Icon size={21} />
+                  {title}
+                  <ArrowRight size={17} />
+                </button>
+              ))}
+            </div>
+            <h3>{question}</h3>
+            <p>{desc}</p>
+            <Link className="link" to={'/start?problem=' + encodeURIComponent(demos[active].title)}>
+              Discuss a similar problem <ArrowRight />
+            </Link>
+          </div>
+          <div className="demoSheet">
+            <small>Illustrative project · Synthetic data</small>
+            <View />
+          </div>
+        </div>
+      </section>
     </div>
   )
 }
