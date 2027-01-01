@@ -1,9 +1,0 @@
-User-Agent: *
-Allow: /
-Disallow: /admin
-Disallow: /portal
-Disallow: /api/
-Disallow: /proposal
-Disallow: /reset
-
-Sitemap: http://localhost:3000/sitemap.xml
