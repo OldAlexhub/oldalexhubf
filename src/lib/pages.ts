@@ -38,8 +38,8 @@ export const pages: Record<string, string[]> = {
   ],
   pricing: [
     'Pricing',
-    'Understand the cost before committing.',
-    'Start with a free 60-minute conversation. We agree on the scope and price of research before work begins.',
+    'Transparent Pricing. Proportional to Your Business.',
+    'Estimate research, development, payments and ownership costs for your business. No account or contact information required.',
     'What shapes your proposal',
     'Every implementation receives an individual proposal. Company size and operational complexity affect rollout and training. Development work depends on the integrations, data migration and features you need. Infrastructure and ongoing support are priced separately so you can choose who runs the system.',
     'Research and implementation',

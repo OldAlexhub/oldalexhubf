@@ -7,7 +7,7 @@ import { api } from '../lib/api'
 const options: Record<string, string[]> = {
   industry: industries.map((r) => r[0]),
   category: problems.map((r) => r[0]),
-  hosting: ['Unsure', 'Client hosted', 'Fully managed'],
+  hosting: ['Unsure','Complete Independence','Client hosted', 'Fully managed'],
   method: ['Email', 'Phone'],
   revenue: ranges,
 }

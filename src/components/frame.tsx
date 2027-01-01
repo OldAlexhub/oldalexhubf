@@ -19,6 +19,7 @@ const links = [
   ['solutions', 'Solutions'],
   ['process', 'How We Work'],
   ['work', 'Our Work'],
+  ['pricing','Pricing'],
   ['about', 'About Us'],
 ]
 export function Frame({
@@ -107,7 +108,6 @@ export function Frame({
                 {[
                   ...links,
                   ['ownership', 'Ownership'],
-                  ['pricing', 'Pricing'],
                   ['industries', 'Industries'],
                   ['insights', 'Insights'],
                   ['calculator', 'Build vs. Buy'],

@@ -6,6 +6,7 @@ import { published, type Content } from './lib/publishing'
 import Home from './pages/Home'
 import ContentPage from './pages/ContentPage'
 
+const PricingPage=lazy(()=>import('./pages/PricingPage'))
 const Inquiry = lazy(() => import('./pages/Inquiry'))
 const Work = lazy(() => import('./pages/Work'))
 const Intake = lazy(() => import('./pages/Intake'))
@@ -100,6 +101,7 @@ export default function App() {
             <Route path="/work" element={<Work />} />
             <Route path="/start" element={<Inquiry />} />
             <Route path="/discovery" element={<Start />} />
+            <Route path="/pricing" element={<PricingPage/>}/>
             <Route path="/calculator" element={<CalculatorPage />} />
             <Route path="/admin" element={<Workspace />} />
             <Route path="/portal" element={<Workspace portal />} />

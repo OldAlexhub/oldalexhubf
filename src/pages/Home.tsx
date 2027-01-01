@@ -86,6 +86,7 @@ export default function Home() {
           <Link className="link" to="/about">
             About Old Alex Hub <ArrowRight />
           </Link>
+          <Link className="link mt-4" to="/pricing">Explore pricing <ArrowRight/></Link>
         </div>
       </section>
       <Connect />

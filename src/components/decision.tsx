@@ -45,7 +45,7 @@ export function Decision({
           <label>
             Hosting preference
             <select name="hosting">
-              {plans.map((p) => (
+              {(Object.hasOwn(proposal.content,'Complete Independence')?['Complete Independence',...plans]:plans).map((p) => (
                 <option key={p}>{p}</option>
               ))}
             </select>

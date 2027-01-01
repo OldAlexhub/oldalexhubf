@@ -1,6 +1,6 @@
 import { Decimal as D } from 'decimal.js'
 import { z } from 'zod'
-const money = z.number().min(0).max(1e8).multipleOf(0.01)
+const money = z.number().min(0).max(1e10).multipleOf(0.01)
 const rate = z.number().min(0).max(50)
 export const assumptions = z.object({
   monthly: money,
@@ -17,6 +17,7 @@ export const assumptions = z.object({
   labor: money,
   years: z.number().int().min(1).max(10),
   discount: rate,
+  operatingIncrease: rate.optional(),
 })
 export type Inputs = z.infer<typeof assumptions>
 export const sample: Inputs = {
@@ -62,12 +63,13 @@ export function compare(raw: Inputs) {
         )
         .mul(seatFactor),
     )
+    const adjusted=cash(operating.mul(new D(a.operatingIncrease??0).div(100).plus(1).pow(year-1)))
     const old = buy,
       prior = year === 1 ? new D(0) : build
     for (let m = 1; m <= 12; m++) {
       const month = 12 * (year - 1) + m
       const current = monthly.plus(m === 1 ? a.annual : 0)
-      const running = operating.plus(month === 12 ? a.future : 0)
+      const running = adjusted.plus(month === 12 ? a.future : 0)
       buy = buy.plus(current)
       build = build.plus(running)
       benefit = benefit.plus(a.labor)

@@ -26,7 +26,7 @@ const fields: Record<keyof Inputs, string> = {
   migration: 'Migration ($)',
   future: 'Development at end of year one ($)',
   labor: 'Monthly labor savings ($)',
-  discount: 'Annual discount rate (%)',
+  discount: 'Annual discount rate (%)',operatingIncrease:'Annual operating cost increase (%)',
 }
 export function Calculator({
   compact = false,
@@ -76,7 +76,7 @@ export function Calculator({
                     min={integer ? 1 : 0}
                     max={k === 'years' ? 10 : fields[k].includes('%') ? 50 : 1e8}
                     step={integer ? 1 : 0.01}
-                    value={isNaN(inputs[k]) ? '' : inputs[k]}
+                    value={Number.isNaN(inputs[k]) ? '' : inputs[k]??0}
                     onChange={(e) => set({ ...inputs, [k]: e.target.valueAsNumber })}
                   />
                 </label>

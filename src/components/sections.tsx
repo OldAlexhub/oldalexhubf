@@ -161,31 +161,29 @@ export function Industries({ detailed = false }: { detailed?: boolean }) {
   )
 }
 export function Ownership() {
-  const [managed, set] = useState(true)
+  const [choice,set]=useState(2)
   return (
     <>
       <div className="flex flex-wrap gap-3 mb-6">
-        {['Client hosted', 'Fully managed'].map((n, i) => (
+        {['Complete Independence','Client hosted', 'Fully managed'].map((n, i) => (
           <button
             key={n}
-            className={'btn ' + (managed === !!i ? 'primary' : 'outlineBtn')}
-            aria-pressed={managed === !!i}
-            onClick={() => set(!!i)}
+            className={'btn ' + (choice===i ? 'primary' : 'outlineBtn')}
+            aria-pressed={choice===i}
+            onClick={() => set(i)}
           >
             {n}
           </button>
         ))}
       </div>
       <h3>
-        {managed
-          ? 'You Own It. We Host It. We Maintain It.'
-          : 'You host it. Maintenance is optional.'}
+        {['You own it. You manage it.','You own it. You host it. We maintain it.','You own it. We host it. We maintain it.'][choice]}
       </h3>
-      <table>
+      <table className="ownershipChoice">
         <thead>
           <tr>
             <th>Responsibility</th>
-            <th>Client hosted</th>
+            <th>Independent</th><th>Client hosted</th>
             <th>Fully managed</th>
           </tr>
         </thead>
@@ -197,14 +195,14 @@ export function Ownership() {
             ['Scaling, security updates and deployment', 'You', 'OAH'],
             [
               'Application maintenance, dependency updates and technical support',
-              'Optional',
+              'Within limits',
               'Included',
             ],
           ].map(([n, a, b]) => (
             <tr key={n}>
               <td>{n}</td>
-              <td className={!managed ? 'selected' : ''}>{a}</td>
-              <td className={managed ? 'selected' : ''}>{b}</td>
+              <td className={choice===0?'selected':''}>You</td><td className={choice===1 ? 'selected' : ''}>{a}</td>
+              <td className={choice===2 ? 'selected' : ''}>{b}</td>
             </tr>
           ))}
         </tbody>

@@ -165,7 +165,7 @@ export function Connect() {
     <div className="invite">
       <section className="wrap">
         <div>
-          <span className="eyebrow">Free 60-minute consultation</span>
+          <span className="eyebrow">Free initial consultation</span>
           <h2>What’s getting in your way?</h2>
         </div>
         <Link className="btn primary" to="/start">

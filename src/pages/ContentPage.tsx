@@ -105,6 +105,7 @@ export default function ContentPage({
             <p>{article.summary}</p>
           </Link>
         ))}
+        {key.startsWith('solutions')&& <Link className="link mt-6" to="/pricing">Estimate your investment <ArrowRight/></Link>}
         <Reading key={key} path={key} body={body} />
         <div className="flex gap-4 flex-wrap mt-12">
           <Link
@@ -120,15 +121,15 @@ export default function ContentPage({
             to={
               key === 'about' || key === 'process'
                 ? '/ownership'
-                : key === 'pricing'
-                  ? '/calculator'
+                : key === 'ownership'
+                  ? '/pricing'
                   : '/process'
             }
           >
             {key === 'about'
               ? 'See what you own'
-              : key === 'pricing'
-                ? 'Calculate Your Potential Savings'
+              : key === 'ownership'
+                ? 'Compare service prices'
                 : key === 'process'
                   ? 'Compare Ownership Options'
                   : 'Explore Our Process'}

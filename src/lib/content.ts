@@ -119,7 +119,7 @@ export const slug = (s: string) => s.toLowerCase().replaceAll(' ', '-')
 export const stages = [
   [
     'Introduction & Discovery',
-    'Free · 60 minutes',
+    'Free consultation',
     'Walk us through a recent problem, your organization, current tools and business objectives. We collect preliminary requirements and decide together whether deeper work makes sense.',
     'A preliminary discovery summary.',
   ],
@@ -132,14 +132,14 @@ export const stages = [
   [
     'Findings & Solution Proposal',
     'Included in research',
-    'Review an executive summary, root causes, recommendations, alternatives, architecture and mockups where useful. Keep the paid research even if you decline implementation. Eligible fees may be credited once under the agreed terms, typically within 60 days.',
+    'Review an executive summary, root causes, recommendations, alternatives, architecture and mockups where useful. Keep the paid research even if you decline implementation. Eligible fees may be credited once under the agreed terms.',
     'A timeline, pricing, projected ROI, three- and five-year cost comparisons and hosting and maintenance options.',
   ],
   [
     'Execution & Implementation',
     'Milestone payments',
-    'We design, develop, integrate and test, migrate records, coordinate user acceptance, deploy and train staff. A typical schedule is 30% at initiation, 20% at prototype approval, 30% at functional completion and 20% at final acceptance.',
-    'Documentation, ownership transfer, launch support and a default 90-day defect warranty.',
+    'We design, develop, integrate and test, migrate records, coordinate user acceptance, deploy and train staff. See Pricing for your milestone payment schedule.',
+    'Documentation, ownership transfer, launch support and the agreed defect warranty.',
   ],
 ]
 export const problems = [

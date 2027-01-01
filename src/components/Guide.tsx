@@ -1,4 +1,4 @@
-import { useState } from 'react'
+
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowUpRight, GitBranch, CircleCheck, ScanLine, ChartNoAxesCombined } from 'lucide-react'
 import { industries, services, slug } from '../lib/content'
@@ -42,48 +42,6 @@ const notes: Record<string, [string, string, string]> = {
     'If two reports disagree, trace the data. If both agree but work still sits in a queue, trace the decision. Pick the service closest to that first point of failure.',
   ],
 }
-const milestones = [
-  ['Kickoff', 30],
-  ['Prototype approval', 20],
-  ['Functional completion', 30],
-  ['Final acceptance', 20],
-] as const
-function Payments() {
-  const [total, set] = useState(30000)
-  const dollars = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-  })
-  return (
-    <div className="brief payments">
-      <small>Illustrative payment schedule</small>
-      <label htmlFor="project">
-        Example build budget <strong>{dollars.format(total)}</strong>
-      </label>
-      <input
-        id="project"
-        type="range"
-        min="5000"
-        max="150000"
-        step="1000"
-        value={total}
-        aria-valuetext={dollars.format(total)}
-        onChange={(e) => set(e.target.valueAsNumber)}
-      />
-      <div aria-live="polite">
-        {milestones.map(([title, part]) => (
-          <div key={title}>
-            <span>{part}%</span>
-            {title}
-            <b>{dollars.format((total * part) / 100)}</b>
-          </div>
-        ))}
-      </div>
-      <p>Example only. Excludes research credits and recurring services.</p>
-    </div>
-  )
-}
 export function Guide({
   path,
   heading,
@@ -108,7 +66,7 @@ export function Guide({
     : service
       ? examples[id]
       : notes[path]
-  const hasVisual = !!note || path === 'pricing'
+  const hasVisual = !!note
   return (
     <div className={'intro ' + (hasVisual ? 'guide' : '')}>
       <section className="wrap">
@@ -123,15 +81,13 @@ export function Guide({
           <h1>{heading}</h1>
           <p>{description}</p>
           {hasVisual && (
-            <Link className="link mt-6" to={path === 'pricing' ? '/calculator' : '/start'}>
-              {path === 'pricing' ? 'Compare costs over time' : 'Tell Us Your Problem'}{' '}
+            <Link className="link mt-6" to="/start">
+              Tell Us Your Problem{' '}
               <ArrowUpRight />
             </Link>
           )}
         </div>
-        {path === 'pricing' ? (
-          <Payments />
-        ) : (
+        {(
           note && (
             <div className="brief">
               <small>
@@ -170,20 +126,6 @@ export function Guide({
 }
 
 const questions: Record<string, string[][]> = {
-  pricing: [
-    [
-      'How does company size affect my price?',
-      'We look at employees, locations, expected users and any revenue range you choose to share. A single-site pilot has different rollout costs from a launch across several branches. Your proposal also accounts for integrations, migration and support.',
-    ],
-    [
-      'What happens if I stop after research?',
-      'You keep the paid findings and proposal. If you move forward, check the credit amount and deadline in your proposal before comparing the remaining cost.',
-    ],
-    [
-      'What will I pay after launch?',
-      'Ask for separate lines for infrastructure, application support and usage fees. You can run the application yourself or have us manage it. New features are scoped separately.',
-    ],
-  ],
   ownership: [
     [
       'Who handles a failed backup?',
