@@ -1,0 +1,11 @@
+{
+  "name": "@oah/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --webpack --hostname localhost",
+    "build": "node ../scripts/build-web.mjs",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit"
+  }
+}
