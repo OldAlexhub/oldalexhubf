@@ -82,6 +82,38 @@ nav,
   white-space: nowrap;
   width: fit-content;
 }
+/* Frame the lighthouse in compact bars and the full artwork on sign-in screens. */
+.brandImage {
+  display: block;
+  overflow: hidden;
+  width: 2em;
+  aspect-ratio: 1;
+  flex: none;
+}
+.brandImage img {
+  width: 375%;
+  max-width: none;
+  height: auto;
+  transform: translate(-36.667%, -16%);
+}
+.dark .brandImage,
+.night .brandImage {
+  background: white;
+  border-radius: 50%;
+}
+.brandFull {
+  display: block;
+  width: min(100%, 214px);
+  margin-inline: auto;
+}
+.brandFull .brandImage {
+  width: 100%;
+  aspect-ratio: 4 / 3.15;
+}
+.brandFull img {
+  width: 200%;
+  transform: translate(-25%, -16%);
+}
 nav,
 .actions {
   gap: clamp(14px, 1.75vw, 32px);
@@ -526,9 +558,6 @@ small {
   .brand {
     font-size: 17px;
     gap: 5px;
-  }
-  .brand svg {
-    width: 29px;
   }
   .navBar .btn svg {
     display: none;

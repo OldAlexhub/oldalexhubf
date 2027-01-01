@@ -79,7 +79,7 @@ export default function App() {
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonical} />
-      <meta property="og:image" content={new URL('/icon.svg', origin).href} />
+      <meta property="og:image" content={new URL('/logo.png', origin).href} />
       {hidden && <meta name="robots" content="noindex,nofollow" />}
       <Frame settings={site.settings.site}>
         <Suspense

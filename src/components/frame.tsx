@@ -5,13 +5,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ArrowUpRight, ChevronDown, Menu, X, UserRound } from 'lucide-react'
 import { Button } from './ui/button'
 import { services } from '../lib/content'
-export function Brand() {
+export function Brand({ full = false }: { full?: boolean }) {
   return (
-    <Link to="/" className="brand">
-      <svg width="39" height="38" viewBox="0 0 48 44" aria-hidden>
-        <path fill="#2563eb" d="M0 42 21 2h7L12 42ZM29 7l19 35H36L24 19ZM16 42l7-16 9 16Z" />
-      </svg>
-      Old Alex Hub
+    <Link to="/" className={full ? 'brandFull' : 'brand'} aria-label="Old Alex Hub">
+      <span className="brandImage">
+        <img src="/logo.png" width="1536" height="1024" alt={full ? 'Old Alex Hub' : ''} />
+      </span>
+      {!full && 'Old Alex Hub'}
     </Link>
   )
 }

@@ -67,8 +67,8 @@ function Login({ portal, refresh }: { portal: boolean; refresh: () => void }) {
           }
         }}
       >
-        <Brand />
-        <h2>
+        <Brand full />
+        <h2 className="text-center">
           {mode === 'login'
             ? portal
               ? 'Client portal'
