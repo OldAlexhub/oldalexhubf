@@ -118,3 +118,17 @@
     padding-top: 30px;
   }
 }
+.planning .values div {
+  grid-template-columns: minmax(6rem, 1fr) minmax(0, 3fr);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.planning .values .values div {
+  display: block;
+}
+.planning summary {
+  cursor: pointer;
+}
+.planning form {
+  min-width: 0;
+}

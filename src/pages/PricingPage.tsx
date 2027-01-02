@@ -1,3 +1,4 @@
+import { Context, Staffing, Competition, Proposal } from '../components/Preliminary'
 import { Questionnaire, Release } from '../components/Questionnaire'
 import { blankDesign } from '../lib/estimate'
 import { useState, useEffect } from 'react'
@@ -44,7 +45,7 @@ function Personalize({
   return (
     <section id="business">
       <span className="eyebrow">01 / Company size</span>
-      <h2>Let’s Personalize Your Pricing.</h2>
+      <h2>Tell us about your business.</h2>
       <div className="priceSwitch">
         <button
           aria-pressed={!company}
@@ -441,17 +442,30 @@ function Summary({
                 Detailed breakdown
               </a>
             </div>
-            <button className="btn" onClick={download}>
-              <Download size={16} /> Download estimate
-            </button>
-            <Link
-              to="/start"
-              state={{ pricing: r.selection, reference: r.reference }}
-              className="consult"
-            >
-              Request a free consultation <ArrowRight size={16} />
-            </Link>
-            {status && <small role="status">{status}</small>}
+            {r.proposal ? (
+              <>
+                <a href="#proposal" className="btn">
+                  Review my proposal <ArrowRight size={16} />
+                </a>
+                <a className="consult" href="#staffing">
+                  Staffing and comparisons
+                </a>
+              </>
+            ) : (
+              <>
+                <button className="btn" onClick={download}>
+                  <Download size={16} /> Download estimate
+                </button>
+                <Link
+                  to="/start"
+                  state={{ pricing: r.selection, reference: r.reference }}
+                  className="consult"
+                >
+                  Request a free consultation <ArrowRight size={16} />
+                </Link>
+                {status && <small role="status">{status}</small>}
+              </>
+            )}
           </>
         )}
       </div>
@@ -527,21 +541,17 @@ export default function PricingPage() {
           <div>
             <span className="eyebrow">Pricing · USD</span>
             <h1>
-              Transparent Pricing.
+              Your Free
               <br />
-              <em>Proportional to Your Business.</em>
+              <em>Technology Proposal.</em>
             </h1>
           </div>
           <div>
             <p>
-              Every business deserves access to exceptional technology. Our pricing reflects your
-              organization’s size, operational needs, and the complexity of the solution you
-              require.
+              Discover what your business needs, what it could cost, how quickly we could deliver
+              it, and how our solution compares with hiring internally or outsourcing development.
             </p>
-            <strong>
-              Know what you will pay, what you will own, and what it will cost to keep your solution
-              running.
-            </strong>
+            <strong>Receive your personalized preliminary proposal in minutes.</strong>
           </div>
         </div>
       </div>
@@ -574,7 +584,10 @@ export default function PricingPage() {
               </div>
               <Personalize p={p} a={a} change={change} r={pending || error ? undefined : r} />
               {p.release && a.design && (
-                <Questionnaire d={a.design} p={p.release} change={change} />
+                <>
+                  <Context a={a} change={change} />
+                  <Questionnaire d={a.design} p={p.release} change={change} />
+                </>
               )}
               {error && <p role="alert">{error}</p>}
               {r && !(a.company && Object.keys(a.company).length < 2) && (
@@ -585,6 +598,13 @@ export default function PricingPage() {
                     <Scope r={r} p={p} a={a} change={change} />
                   )}
                   <Projection key={resetKey} r={r} p={p} a={a} change={change} />
+                  {r.proposal && (
+                    <>
+                      <Staffing r={r} a={a} change={change} busy={!!error || pending} />
+                      <Competition r={r} a={a} change={change} busy={!!error || pending} />
+                      <Proposal r={r} a={a} change={change} busy={!!error || pending} />
+                    </>
+                  )}
                   <Faq r={r} p={p} />
                 </div>
               )}

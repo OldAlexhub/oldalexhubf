@@ -81,7 +81,8 @@ export function Frame({
                 </Link>
                 <Button asChild>
                   <Link to="/pricing">
-                    Get Your Estimate <ArrowUpRight size={17} />
+                    <span className="proposalCTA">Get Your Free Technology Proposal</span>{' '}
+                    <ArrowUpRight size={17} />
                   </Link>
                 </Button>
                 <button

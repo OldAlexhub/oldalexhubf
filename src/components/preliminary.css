@@ -1,0 +1,173 @@
+.proposalBox,
+.assessment {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.proposalBox textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 12px;
+  background: white;
+  margin: 5px 0 10px;
+  resize: vertical;
+}
+.assessment .eyebrow {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.assessment h2 {
+  margin-top: 20px;
+}
+.assessment .measureStrip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #edf4f7;
+  padding: 22px 14px;
+  gap: 16px;
+  margin-block: 22px;
+  border-top: 3px solid #20506c;
+}
+.measureStrip div {
+  font-size: 12px;
+  color: #284965;
+}
+.measureStrip b {
+  display: block;
+  font-size: clamp(18px, 1.65vw, 27px);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.assessment .capability summary {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+}
+.assessment .capability summary > span + span {
+  font-size: 12px;
+  font-weight: 500;
+}
+.effortBar {
+  display: block;
+  background: #eaf0f2;
+  margin-top: 8px;
+  height: 5px;
+}
+.effortBar i {
+  display: block;
+  height: 100%;
+  background: #087f73;
+}
+.assessment small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+}
+.assessment .agreement {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 16px 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.assessment .agreement input {
+  width: auto;
+  accent-color: var(--ink);
+}
+.assessment .winner {
+  background: #edf8f3;
+  color: #076755;
+  padding-inline: 10px;
+}
+.matrixScroll {
+  overflow: auto;
+  max-width: 100%;
+  max-height: 480px;
+}
+.commitmentMatrix {
+  min-width: 650px;
+  font-size: 13px;
+  text-align: left;
+}
+.commitmentMatrix :is(th, td) {
+  padding: 10px 7px;
+  border-bottom: 1px solid var(--line);
+}
+.commitmentMatrix thead {
+  position: sticky;
+  top: 0;
+  background: #eff3f6;
+}
+.proposalSheet {
+  background: white;
+  box-shadow: 0 10px 32px #14274012;
+  border: 1px solid var(--line);
+  border-top: 5px solid var(--ink);
+  padding: clamp(18px, 4vw, 36px);
+  margin: 24px 0;
+}
+.proposalSheet > svg {
+  float: right;
+  color: #b27920;
+}
+.proposalSheet .ledger {
+  margin-top: 20px;
+}
+.proposalSheet .ledger dd {
+  max-width: 53%;
+  text-align: right;
+}
+.proposalActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  font-size: 14px;
+  margin: 20px 0;
+}
+.proposalPreview {
+  width: min(1000px, 98vw);
+  height: 95dvh;
+  padding: 12px;
+  margin: auto;
+  border: 0;
+  border-radius: 8px;
+}
+.proposalPreview::backdrop {
+  background: #081a34ba;
+}
+.proposalPreview .link {
+  margin: 0 14px 12px 0;
+  font-size: 13px;
+}
+.proposalPreview iframe {
+  width: 100%;
+  height: calc(100% - 54px);
+}
+.assessment .termsCopy {
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-line;
+  margin-top: 22px;
+}
+@media (max-width: 680px) {
+  .assessment .measureStrip {
+    grid-template-columns: 1fr 1fr;
+  }
+  .assessment .capability summary {
+    grid-template-columns: 1fr 102px auto;
+    gap: 7px;
+  }
+  .assessment .priceSwitch {
+    flex-wrap: wrap;
+  }
+}
+.assessment .capability summary > span:nth-child(2) {
+  display: flex;
+  gap: 2px 9px;
+  flex-wrap: wrap;
+}

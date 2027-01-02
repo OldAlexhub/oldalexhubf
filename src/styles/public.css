@@ -555,3 +555,36 @@ footer a:hover {
     font-size: 15px;
   }
 }
+@media (min-width: 1121px) and (max-width: 1420px) {
+  header .wrap {
+    width: 94%;
+  }
+  header nav {
+    gap: 18px;
+  }
+  header .navBar .btn {
+    padding: 12px;
+    font-size: 13px;
+    gap: 6px;
+  }
+}
+@media (max-width: 640px) {
+  header .proposalCTA {
+    white-space: normal;
+    max-width: 128px;
+    line-height: 1.25;
+    text-align: center;
+    font-size: 11px;
+  }
+  header .navBar .actions {
+    gap: 7px;
+  }
+}
+@media (max-width: 380px) {
+  header .brand {
+    font-size: 0;
+  }
+  header .navBar .btn .proposalCTA {
+    max-width: 149px;
+  }
+}

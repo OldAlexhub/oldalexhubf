@@ -372,7 +372,11 @@ export function Projection({ r, p, a, change }: Props) {
             />
             <div className="assumption" aria-live="polite">
               {chosen.savings == null ? (
-                'Enter current software spending for savings and break-even.'
+                r.proposal ? (
+                  'Savings and break-even require a current cost, complete expenses and confirmation of equivalent scope below.'
+                ) : (
+                  'Enter current software spending for savings and break-even.'
+                )
               ) : (
                 <>
                   <strong>
@@ -398,7 +402,11 @@ export function Projection({ r, p, a, change }: Props) {
                 </>
               )}
             </div>
-            {a.current == null ? (
+            {r.proposal ? (
+              <a className="link" href="#alternatives">
+                Compare five delivery options
+              </a>
+            ) : a.current == null ? (
               <Link className="link" to="/calculator">
                 Open the standalone Build vs. Buy example →
               </Link>

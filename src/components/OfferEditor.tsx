@@ -1,5 +1,5 @@
 import { useState, type Dispatch, type SetStateAction } from 'react'
-import { api } from '../lib/api'
+import { api, policyPreview } from '../lib/api'
 import type { Row } from './workspace'
 import { cost, range, type Estimate, type Rate } from '../lib/estimate'
 import { plans } from '../shared/proposal'
@@ -300,6 +300,21 @@ export function OfferEditor({
             ))}
           </ul>
           <h4>Customer preview · {report.proposed.classification}</h4>
+          {report.proposed.release && (
+            <button
+              type="button"
+              className="btn"
+              onClick={async () => {
+                try {
+                  await policyPreview({ policy, selection: { tier, solution }, document: true })
+                } catch (e) {
+                  msg((e as Error).message)
+                }
+              }}
+            >
+              Download internal preview PDF
+            </button>
+          )}
           <p>
             {report.proposed.solution} · {range(report.proposed)}. Research from{' '}
             {cost(report.proposed.research)}. Credit {cost(report.proposed.applied)}. Combined{' '}

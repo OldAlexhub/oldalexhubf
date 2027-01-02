@@ -25,7 +25,9 @@ export const blankDesign: Design = {
   management: Array(8).fill(0),
   contract: false,
 }
+export type Brief = Record<string, any>
 export type Selection = {
+  brief?: Brief
   design?: Design
   tier?: number
   company?: Record<string, number>
@@ -125,8 +127,10 @@ type Option = {
   operatingSavings: number | null
 }
 export type Estimate = {
+  proposal?: Brief
   discount: number
   release?: {
+    undecided: boolean
     recommendation: number
     why: string
     assessment: string

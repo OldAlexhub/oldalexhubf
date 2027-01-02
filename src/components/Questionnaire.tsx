@@ -219,13 +219,16 @@ export function Release({
       <span className="eyebrow">06 / Results</span>
       <h2>Your initial release</h2>
       <div className="assumption">
-        Recommended · <b>{p.ownership[b.recommendation]}</b>
+        {b.undecided ? 'Comparison baseline' : 'Recommended'} ·{' '}
+        <b>{p.ownership[b.recommendation]}</b>
         <p>
           {b.why} {b.assessment}
         </p>
-        <button className="link" onClick={() => change({ plan: b.recommendation })}>
-          Use recommendation
-        </button>
+        {!b.undecided && (
+          <button className="link" onClick={() => change({ plan: b.recommendation })}>
+            Use recommendation
+          </button>
+        )}
       </div>
       <p>
         {r.classification} · Development ceiling {cost(b.ceiling)}. Shared requirements are included

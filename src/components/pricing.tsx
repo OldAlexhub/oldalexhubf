@@ -378,6 +378,8 @@ function Proposals({ o, org, act }: { o: Row; org: string; act: Action }) {
                 required
                 defaultValue={
                   editing?.content[k] ||
+                  o.scenarios.find((x: Row) => x._id === related && x.org === org)?.snapshot
+                    .suggested?.[k] ||
                   (k === 'Acceptance'
                     ? 'A response records your decision. Separate execution of the agreement may be required.'
                     : '')

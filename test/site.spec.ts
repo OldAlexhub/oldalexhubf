@@ -124,18 +124,15 @@ for (const width of [390, 1366]) {
     await page.locator('.models button').first().click()
     await expect(page.locator('.priceSummary')).toContainText('$0/mo')
     await page.getByLabel('Current software per month ($)').fill('10')
-    await expect(page.getByText(/Break-even is not reached/)).toBeVisible()
+    await expect(page.getByText(/Savings and break-even require/)).toBeVisible()
+    await expect(page.locator('#staffing')).toContainText('Full-Stack Software Engineer')
+    await expect(page.locator('#alternatives')).toContainText('Offshore provider')
     await page.getByText('Compare services and responsibilities').click()
     await page.getByText('What Else Could Cost Extra?').click()
     await ready()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-    if (width === 390) await page.locator('.summaryToggle').click()
-    const [file] = await Promise.all([
-      page.waitForEvent('download'),
-      page.getByText('Download estimate').click(),
-    ])
-    expect(file.suggestedFilename()).toMatch(/^OAH-.*pdf$/)
-    await page.getByText('Request a free consultation').click()
-    await expect(page.getByLabel(/Include estimate/)).not.toBeChecked()
+    await expect(page.locator('#proposal')).toContainText('Pricing is awaiting approval')
+    await expect(page.getByText('Download PDF', { exact: true })).toHaveCount(0)
+    await expect(page.getByText('Email my proposal', { exact: true })).toHaveCount(0)
   })
 }

@@ -276,7 +276,7 @@ export default function Home() {
             </p>
             <div className="flex flex-wrap gap-5 mt-7">
               <Link className="btn primary" to="/pricing">
-                Get Your Estimate <ArrowRight size={17} />
+                Get Your Free Technology Proposal <ArrowRight size={17} />
               </Link>
               <Link className="link" to="/work">
                 Explore Our Work

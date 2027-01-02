@@ -1,3 +1,4 @@
+import { PlanningAdmin, PreliminaryReview } from './PlanningAdmin'
 import { useState } from 'react'
 import { data, useResource, Values, type Action, type Row } from './workspace'
 import { api } from '../lib/api'
@@ -63,6 +64,7 @@ export function Commercial({ o, admin, act }: OfficeProps) {
   if (tab === 'Commercial settings' && admin && c)
     return (
       <>
+        <PlanningAdmin act={act} />
         <div className="panel">
           <h3>Integrations</h3>
           <p>
@@ -127,70 +129,7 @@ export function Commercial({ o, admin, act }: OfficeProps) {
               </>
             )}
             {admin && lead?.inquiry?.pricing?.release && (
-              <form
-                className="panel"
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  const v = data(e.currentTarget)
-                  void act(async () => {
-                    const result = await api('admin/estimate/inquiry/' + lead._id, {
-                      research: v.research || undefined,
-                      confirm: true,
-                    })
-                    go('Proposals', { org, related: result.id })
-                  }, 'Estimate prepared for proposal review.')
-                }}
-              >
-                <h4>
-                  {lead.inquiry.pricing.reference} · {lead.inquiry.pricing.classification}
-                </h4>
-                <p>
-                  {lead.inquiry.pricing.solution} ·{' '}
-                  {lead.inquiry.pricing.options[lead.inquiry.pricing.selection.plan].name}
-                </p>
-                <p>
-                  {lead.inquiry.pricing.gross == null
-                    ? 'Assessment required'
-                    : usd(lead.inquiry.pricing.gross) +
-                      ' before discount of ' +
-                      usd(lead.inquiry.pricing.discount)}
-                </p>
-                <p>
-                  Included ·{' '}
-                  {lead.inquiry.pricing.release.items
-                    .map((v: Row) => v.name + ' × ' + v.count)
-                    .join(', ')}
-                </p>
-                <p>
-                  Outside this estimate ·{' '}
-                  {[
-                    ...lead.inquiry.pricing.release.deferred,
-                    ...lead.inquiry.pricing.release.review,
-                  ].join(', ') || 'None listed'}
-                </p>
-                <label>
-                  Verified research payment
-                  <select name="research">
-                    <option value="">No credit</option>
-                    {pricing?.research
-                      .filter((x: Row) => x.org === org)
-                      .map((x: Row) => (
-                        <option key={x._id} value={x._id}>
-                          {x.name} · {usd(x.paid)}
-                        </option>
-                      ))}
-                  </select>
-                </label>
-                <label className="block">
-                  <input type="checkbox" required /> I verified eligibility, scope, pricing,
-                  capacity and agreement terms.
-                </label>
-                {lead.inquiry.pricing.preview ? (
-                  <p>Preview only. Publish reviewed pricing before creating an estimate.</p>
-                ) : (
-                  <button className="btn primary">Prepare estimate</button>
-                )}
-              </form>
+              <PreliminaryReview key={lead._id} lead={lead} act={act} pricing={pricing} />
             )}
             {projects?.map((x: Row) => (
               <p key={x._id}>
